@@ -1,6 +1,6 @@
 # Talk to Kawaii Girl
 
-A one-on-one human chat with a shared waiting line. Firebase Hosting serves the site, Firebase Authentication signs in visitors anonymously and the owner with Google, and Realtime Database holds the queue and private messages. Realtime Database security rules enforce the owner-only controls and the single active chat; there are no Cloud Functions.
+A human chat site where each visitor gets a private room. Visitors join a shared waiting line; the owner taps any name to start or reopen that person's room and can switch between rooms. Firebase Hosting serves the site, Firebase Authentication signs visitors in anonymously and the owner in with Google, and Realtime Database stores the queue and room messages. Database rules restrict each room to its visitor and the owner; there are no Cloud Functions.
 
 ## Set up the Firebase project
 
@@ -25,7 +25,7 @@ firebase deploy --only hosting,database
 
 Firebase Hosting will print the site URL. Add a custom domain later in **Hosting → Add custom domain**.
 
-This setup avoids Cloud Functions and the Blaze billing plan. The Firebase Spark plan has quotas; monitor Realtime Database and Hosting usage in the Firebase Console. The public queue exposes only anonymous visitor IDs and join times so visitors can see their position; names and chat messages are readable only by that visitor and the configured owner. Without a trusted server, anonymous joins cannot be reliably rate-limited or capped, so this is best for a small, low-traffic site.
+This setup avoids Cloud Functions and the Blaze billing plan. The Firebase Spark plan has quotas; monitor Realtime Database and Hosting usage in the Firebase Console. The queue exposes anonymous visitor IDs, join times, and room state so visitors can see their position; names and chat messages are readable only by that visitor and the configured owner. Without a trusted server, anonymous joins cannot be reliably rate-limited or capped, so this is best for a small, low-traffic site.
 
 ## Local preview
 

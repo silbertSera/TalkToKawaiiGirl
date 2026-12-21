@@ -20,7 +20,6 @@ import { firebaseConfig, OWNER_UID } from "/firebase-config.js";
 
 const $ = (selector) => document.querySelector(selector);
 const ownerMode = window.location.pathname === "/admin";
-const ownerUidPlaceholder = "REPLACE_WITH_OWNER_UID";
 const configured = ["apiKey", "appId", "databaseURL", "projectId"].every((key) => {
   const value = firebaseConfig[key];
   return typeof value === "string" && value.length > 0 && !value.startsWith("REPLACE_");
@@ -29,13 +28,14 @@ let auth;
 let db;
 let visitorUnsubscribers = [];
 let ownerUnsubscribers = [];
-let messageUnsubscribe;
+let visitorMessageUnsubscribe;
+let ownerMessageUnsubscribe;
+let ownerMessageUid = null;
 let visitorUser;
 let visitorProfile = null;
 let queueEntries = {};
-let activeUid = null;
 let ownerProfiles = {};
-let lastMessagesSignature = "";
+let selectedUid = null;
 
 function showError(element, error) {
   element.textContent = error?.message || String(error);
@@ -47,9 +47,19 @@ function hideError(element) {
   element.classList.add("hidden");
 }
 
+function cleanup(unsubscribers) {
+  for (const unsubscribe of unsubscribers) unsubscribe();
+  unsubscribers.length = 0;
+}
+
 function friendlyTime(value) {
   if (!value) return "";
   return new Date(value).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+function sortedRooms(entries) {
+  return Object.entries(entries).sort((a, b) =>
+    (a[1].joinedAt || 0) - (b[1].joinedAt || 0) || a[0].localeCompare(b[0]));
 }
 
 function messagesForDisplay(snapshot) {
@@ -64,34 +74,44 @@ function addMessages(container, messages) {
   if (container.dataset.signature === signature) return;
   container.replaceChildren();
   for (const message of messages) {
+    const ownMessage = message.from === (ownerMode ? "owner" : "visitor");
+    const row = document.createElement("div");
+    row.className = `message-row ${message.from}`;
     const bubble = document.createElement("div");
     bubble.className = `bubble ${message.from === "visitor" ? "visitor" : "owner"}`;
     const meta = document.createElement("span");
     meta.className = "bubble-meta";
-    meta.textContent = message.from === "visitor" ? "Visitor" : "Me";
+    meta.textContent = ownMessage
+      ? "You"
+      : message.from === "owner"
+        ? "Kawaii Girl"
+        : ownerProfiles[ownerMessageUid]?.name || visitorProfile?.name || "Visitor";
     const text = document.createElement("span");
     text.textContent = message.text;
     bubble.append(meta, text);
-    container.append(bubble);
+    if (!ownMessage) {
+      const avatar = document.createElement("span");
+      avatar.className = `message-avatar${message.from === "owner" ? " owner-avatar" : ""}`;
+      avatar.textContent = message.from === "visitor" ? "♡" : "";
+      avatar.setAttribute("aria-hidden", "true");
+      row.append(avatar);
+    }
+    row.append(bubble);
+    container.append(row);
   }
   container.dataset.signature = signature;
   container.scrollTop = container.scrollHeight;
 }
 
-function visitorWaitingList() {
-  return Object.entries(queueEntries)
-    .filter(([uid]) => uid !== activeUid)
-    .sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0) || a[0].localeCompare(b[0]));
-}
-
 function showVisitorState() {
   const uid = visitorUser?.uid;
   if (!uid) return;
-  const queued = Boolean(queueEntries[uid]);
-  const isActive = queued && activeUid === uid;
-  const isWaiting = queued && !isActive;
-  const isEnded = !queued && visitorProfile?.status === "ended";
-  const joined = isActive || isWaiting;
+  const queueEntry = queueEntries[uid];
+  const status = visitorProfile?.status;
+  const isWaiting = Boolean(queueEntry && status === "waiting");
+  const isActive = Boolean(queueEntry && status === "active");
+  const isEnded = !queueEntry && status === "ended";
+  const joined = isWaiting || isActive;
 
   $("#join-panel").classList.toggle("hidden", joined || isEnded);
   $("#queue-panel").classList.toggle("hidden", !joined && !isEnded);
@@ -101,13 +121,15 @@ function showVisitorState() {
   const state = $("#queue-state");
   const name = visitorProfile?.name || "friend";
   if (isWaiting) {
-    const position = visitorWaitingList().findIndex(([entryUid]) => entryUid === uid) + 1;
-    state.innerHTML = `<div class="queue-icon" aria-hidden="true">♡</div><h3>You’re in line, ${escapeText(name)}!</h3><p>You’re <strong>#${position}</strong> in line.<br>I’ll open our chat as soon as it’s your turn.</p>`;
-    $("#visitor-heading").textContent = "Your place is saved";
+    const position = sortedRooms(queueEntries)
+      .filter(([, entry]) => entry.status === "waiting")
+      .findIndex(([entryUid]) => entryUid === uid) + 1;
+    state.innerHTML = `<div class="queue-icon" aria-hidden="true">♡</div><h3>You’re in line, ${escapeText(name)}!</h3><p>Your private room is ready. You’re <strong>#${position}</strong> in line.<br>I’ll join your room when it’s your turn.</p>`;
+    $("#visitor-heading").textContent = "Your room is ready";
     return;
   }
   if (isActive) {
-    state.innerHTML = `<div class="queue-icon" aria-hidden="true">✿</div><h3>It’s your turn, ${escapeText(name)}!</h3><p>This chat is just between you and me.<br>Say hi whenever you’re ready.</p>`;
+    state.innerHTML = `<div class="queue-icon" aria-hidden="true">✿</div><h3>We’re chatting, ${escapeText(name)}!</h3><p>This room is private between you and me.</p>`;
     $("#visitor-heading").textContent = "We’re chatting";
     return;
   }
@@ -125,90 +147,111 @@ function escapeText(value) {
   return span.innerHTML;
 }
 
-function cleanup(unsubscribers) {
-  for (const unsubscribe of unsubscribers) unsubscribe();
-  unsubscribers.length = 0;
+function syncVisitorMessages() {
+  const active = visitorProfile?.status === "active" && Boolean(queueEntries[visitorUser?.uid]);
+  $("#conversation").classList.toggle("hidden", !active);
+  $("#message-form").classList.toggle("hidden", !active);
+  if (active && !visitorMessageUnsubscribe) {
+    visitorMessageUnsubscribe = onValue(
+      ref(db, `chats/${visitorUser.uid}/messages`),
+      (snapshot) => addMessages($("#conversation"), messagesForDisplay(snapshot)),
+      (error) => showError($("#visitor-error"), error),
+    );
+  } else if (!active && visitorMessageUnsubscribe) {
+    visitorMessageUnsubscribe();
+    visitorMessageUnsubscribe = null;
+    $("#conversation").replaceChildren();
+    $("#conversation").dataset.signature = "";
+  }
 }
 
 function listenToVisitor(user) {
   cleanup(visitorUnsubscribers);
-  if (messageUnsubscribe) messageUnsubscribe();
+  if (visitorMessageUnsubscribe) visitorMessageUnsubscribe();
+  visitorMessageUnsubscribe = null;
   visitorUser = user;
   visitorProfile = null;
   queueEntries = {};
-  activeUid = null;
-
   visitorUnsubscribers.push(
     onValue(ref(db, `profiles/${user.uid}`), (snapshot) => {
       visitorProfile = snapshot.val();
       showVisitorState();
+      syncVisitorMessages();
     }, (error) => showError($("#visitor-error"), error)),
     onValue(ref(db, "queue"), (snapshot) => {
       queueEntries = snapshot.val() || {};
       showVisitorState();
-    }, (error) => showError($("#visitor-error"), error)),
-    onValue(ref(db, "activeUid"), (snapshot) => {
-      activeUid = snapshot.val();
-      showVisitorState();
-      const active = activeUid === user.uid && Boolean(queueEntries[user.uid]);
-      $("#conversation").classList.toggle("hidden", !active);
-      $("#message-form").classList.toggle("hidden", !active);
-      if (active && !messageUnsubscribe) {
-        messageUnsubscribe = onValue(ref(db, `chats/${user.uid}/messages`), (messageSnapshot) => {
-          addMessages($("#conversation"), messagesForDisplay(messageSnapshot));
-        }, (error) => showError($("#visitor-error"), error));
-      } else if (!active && messageUnsubscribe) {
-        messageUnsubscribe();
-        messageUnsubscribe = null;
-        $("#conversation").replaceChildren();
-        $("#conversation").dataset.signature = "";
-      }
+      syncVisitorMessages();
     }, (error) => showError($("#visitor-error"), error)),
   );
 }
 
-function queueItem(person, index) {
+function makeRoomRow(uid, entry) {
   const item = document.createElement("li");
-  item.className = "queue-person";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = `room-button${uid === selectedUid ? " selected" : ""}`;
+  button.dataset.roomUid = uid;
   const name = document.createElement("span");
-  name.className = "queue-person-name";
-  const number = document.createElement("span");
-  number.className = "queue-number";
-  number.textContent = String(index + 1);
-  const label = document.createElement("span");
-  label.textContent = person.name || "Visitor";
-  name.append(number, label);
-  const time = document.createElement("span");
-  time.className = "queue-time";
-  time.textContent = friendlyTime(person.joinedAt);
-  item.append(name, time);
+  name.className = "room-button-name";
+  name.textContent = ownerProfiles[uid]?.name || "Visitor";
+  const status = document.createElement("span");
+  status.className = "room-status-pill";
+  status.textContent = entry.status === "active" ? "In chat" : "Waiting";
+  button.append(name, status);
+  item.append(button);
   return item;
 }
 
 function renderOwner() {
-  const waiting = Object.entries(queueEntries)
-    .filter(([uid]) => uid !== activeUid)
-    .sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0) || a[0].localeCompare(b[0]));
-  const queue = $("#owner-queue");
-  queue.replaceChildren(...waiting.map(([uid, entry], index) => {
-    const person = ownerProfiles[uid] || {};
-    return queueItem({ ...entry, name: person.name }, index);
-  }));
-  $("#queue-count").textContent = String(waiting.length);
-  $("#queue-empty").classList.toggle("hidden", waiting.length > 0);
-  $("#next-button").disabled = Boolean(activeUid) || waiting.length === 0;
+  const rooms = sortedRooms(queueEntries);
+  if (selectedUid && !queueEntries[selectedUid]) selectedUid = null;
 
-  const activeProfile = activeUid ? ownerProfiles[activeUid] : null;
-  const hasActiveChat = Boolean(activeUid && queueEntries[activeUid]);
-  $("#active-empty").classList.toggle("hidden", hasActiveChat);
-  $("#active-chat").classList.toggle("hidden", !hasActiveChat);
-  $("#active-badge").textContent = hasActiveChat ? "Live now" : "No active chat";
-  if (hasActiveChat) $("#active-name").textContent = activeProfile?.name || "Visitor";
+  const roomList = $("#owner-rooms");
+  roomList.replaceChildren(...rooms.map(([uid, entry]) => makeRoomRow(uid, entry)));
+  $("#room-count").textContent = String(rooms.length);
+  $("#rooms-empty").classList.toggle("hidden", rooms.length > 0);
+
+  const selectedEntry = selectedUid ? queueEntries[selectedUid] : null;
+  const profile = selectedUid ? ownerProfiles[selectedUid] : null;
+  const roomOpen = Boolean(selectedEntry);
+  const roomActive = roomOpen && profile?.status === "active";
+  $("#room-empty").classList.toggle("hidden", roomOpen);
+  $("#room-content").classList.toggle("hidden", !roomOpen);
+  $("#room-badge").textContent = roomActive ? "In chat" : roomOpen ? "Waiting" : "Choose a room";
+  $("#owner-message-form").classList.toggle("hidden", !roomActive);
+  $("#end-room-button").classList.toggle("hidden", !roomOpen);
+  if (roomOpen) {
+    $("#room-name").textContent = profile?.name || "Visitor";
+    $("#room-status").textContent = roomActive ? "Private room — you’re chatting" : "Private room — waiting for you";
+  }
+  syncOwnerMessages();
+}
+
+function syncOwnerMessages() {
+  const canRead = Boolean(
+    selectedUid &&
+    queueEntries[selectedUid] &&
+    ownerProfiles[selectedUid]?.status === "active",
+  );
+  const uid = canRead ? selectedUid : null;
+  if (uid === ownerMessageUid) return;
+  if (ownerMessageUnsubscribe) ownerMessageUnsubscribe();
+  ownerMessageUnsubscribe = null;
+  ownerMessageUid = uid;
+  $("#owner-conversation").replaceChildren();
+  $("#owner-conversation").dataset.signature = "";
+  if (uid) {
+    ownerMessageUnsubscribe = onValue(
+      ref(db, `chats/${uid}/messages`),
+      (snapshot) => addMessages($("#owner-conversation"), messagesForDisplay(snapshot)),
+      (error) => showError($("#owner-error"), error),
+    );
+  }
 }
 
 function listenToOwner() {
   cleanup(ownerUnsubscribers);
-  if (messageUnsubscribe) messageUnsubscribe();
   ownerUnsubscribers.push(
     onValue(ref(db, "queue"), (snapshot) => {
       queueEntries = snapshot.val() || {};
@@ -217,22 +260,6 @@ function listenToOwner() {
     onValue(ref(db, "profiles"), (snapshot) => {
       ownerProfiles = snapshot.val() || {};
       renderOwner();
-    }, (error) => showError($("#owner-error"), error)),
-    onValue(ref(db, "activeUid"), (snapshot) => {
-      activeUid = snapshot.val();
-      renderOwner();
-      if (messageUnsubscribe) {
-        messageUnsubscribe();
-        messageUnsubscribe = null;
-      }
-      if (activeUid && queueEntries[activeUid]) {
-        messageUnsubscribe = onValue(ref(db, `chats/${activeUid}/messages`), (messagesSnapshot) => {
-          addMessages($("#owner-conversation"), messagesForDisplay(messagesSnapshot));
-        }, (error) => showError($("#owner-error"), error));
-      } else {
-        $("#owner-conversation").replaceChildren();
-        $("#owner-conversation").dataset.signature = "";
-      }
     }, (error) => showError($("#owner-error"), error)),
   );
 }
@@ -255,15 +282,13 @@ async function handleAuthState(user) {
     }
 
     cleanup(ownerUnsubscribers);
-    if (messageUnsubscribe) messageUnsubscribe();
-    messageUnsubscribe = null;
+    if (ownerMessageUnsubscribe) ownerMessageUnsubscribe();
+    ownerMessageUnsubscribe = null;
+    ownerMessageUid = null;
     showLogin();
     if (user && !user.isAnonymous) {
-      const message = OWNER_UID === ownerUidPlaceholder
-        ? `Signed in successfully. Copy this Firebase UID into OWNER_UID in firebase-config.js and database.rules.json: ${user.uid}`
-        : "This Google account is not configured as the owner.";
       await signOut(auth);
-      showError($("#login-error"), new Error(message));
+      showError($("#login-error"), new Error("This Google account is not configured as the owner."));
     }
     return;
   }
@@ -279,16 +304,15 @@ async function handleAuthState(user) {
   if (!user.isAnonymous) {
     $("#join-panel").classList.add("hidden");
     $("#queue-panel").classList.remove("hidden");
-    showError($("#visitor-error"), new Error("You’re signed in as the owner. Use the private owner dashboard to manage chats."));
+    showError($("#visitor-error"), new Error("You’re signed in as the owner. Use the private owner dashboard to manage rooms."));
     return;
   }
   listenToVisitor(user);
 }
 
 function setupFirebase() {
-  const missing = !configured || typeof OWNER_UID !== "string" || OWNER_UID.length === 0;
-  if (missing) {
-    const message = "Add your Firebase web app settings to public/firebase-config.js before deploying.";
+  if (!configured || typeof OWNER_UID !== "string" || OWNER_UID.length === 0) {
+    const message = "Firebase settings are incomplete. Contact the site owner.";
     showError(ownerMode ? $("#login-error") : $("#visitor-error"), new Error(message));
     if (ownerMode) showLogin();
     return;
@@ -298,7 +322,8 @@ function setupFirebase() {
     auth = getAuth(app);
     db = getDatabase(app);
     onAuthStateChanged(auth, (user) => {
-      handleAuthState(user).catch((error) => showError(ownerMode ? $("#login-error") : $("#visitor-error"), error));
+      handleAuthState(user).catch((error) =>
+        showError(ownerMode ? $("#login-error") : $("#visitor-error"), error));
     });
   } catch (error) {
     showError(ownerMode ? $("#login-error") : $("#visitor-error"), error);
@@ -318,16 +343,41 @@ if (ownerMode) {
     }
   });
 
+  $("#owner-rooms").addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-room-uid]");
+    if (!button) return;
+    const uid = button.dataset.roomUid;
+    selectedUid = uid;
+    hideError($("#owner-error"));
+    renderOwner();
+    if (queueEntries[uid]?.status !== "waiting") return;
+    try {
+      await update(ref(db), {
+        [`profiles/${uid}/status`]: "active",
+        [`queue/${uid}/status`]: "active",
+      });
+    } catch (error) {
+      showError($("#owner-error"), error);
+    }
+  });
+
   $("#owner-message-form").addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (!selectedUid || ownerProfiles[selectedUid]?.status !== "active") return;
     const input = $("#owner-message");
+    const text = input.value.trim().slice(0, 1000);
+    if (!text) {
+      showError($("#owner-error"), new Error("Write a message before sending."));
+      input.focus();
+      return;
+    }
     const button = event.currentTarget.querySelector("button");
     button.disabled = true;
     hideError($("#owner-error"));
     try {
-      await set(push(ref(db, `chats/${activeUid}/messages`)), {
+      await set(push(ref(db, `chats/${selectedUid}/messages`)), {
         from: "owner",
-        text: input.value.trim().slice(0, 1000),
+        text,
         sentAt: serverTimestamp(),
       });
       input.value = "";
@@ -338,34 +388,17 @@ if (ownerMode) {
     }
   });
 
-  $("#next-button").addEventListener("click", async () => {
+  $("#end-room-button").addEventListener("click", async () => {
+    if (!selectedUid) return;
+    const uid = selectedUid;
     hideError($("#owner-error"));
-    const waiting = Object.entries(queueEntries)
-      .filter(([uid]) => uid !== activeUid)
-      .sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0) || a[0].localeCompare(b[0]));
-    if (!waiting.length || activeUid) return;
-    const [uid] = waiting[0];
     try {
       await update(ref(db), {
-        activeUid: uid,
-        [`profiles/${uid}/status`]: "active",
-        [`chats/${uid}/messages`]: null,
-      });
-    } catch (error) {
-      showError($("#owner-error"), error);
-    }
-  });
-
-  $("#end-chat-button").addEventListener("click", async () => {
-    hideError($("#owner-error"));
-    if (!activeUid) return;
-    const uid = activeUid;
-    try {
-      await update(ref(db), {
-        activeUid: null,
         [`queue/${uid}`]: null,
         [`profiles/${uid}/status`]: "ended",
       });
+      selectedUid = null;
+      renderOwner();
     } catch (error) {
       showError($("#owner-error"), error);
     }
@@ -385,13 +418,15 @@ if (ownerMode) {
     if (!visitorUser) return showError($("#visitor-error"), new Error("Connecting to chat. Please try again in a moment."));
     const button = event.currentTarget.querySelector("button");
     button.disabled = true;
+    const uid = visitorUser.uid;
     const name = String(new FormData(event.currentTarget).get("name") || "").trim().slice(0, 40);
     try {
       if (!name) throw new Error("Add a name before joining the line.");
-      await set(ref(db, `profiles/${visitorUser.uid}`), { name, status: "waiting" });
-      await set(ref(db, `queue/${visitorUser.uid}`), { joinedAt: serverTimestamp() });
-      $("#join-panel").classList.add("hidden");
-      $("#queue-panel").classList.remove("hidden");
+      await update(ref(db), {
+        [`profiles/${uid}`]: { name, status: "waiting" },
+        [`queue/${uid}`]: { joinedAt: serverTimestamp(), status: "waiting" },
+      });
+      hideError($("#visitor-error"));
     } catch (error) {
       showError($("#visitor-error"), error);
     } finally {
@@ -399,8 +434,8 @@ if (ownerMode) {
     }
   });
 
-  $("#queue-state").addEventListener("click", (event) => {
-    if (!event.target.closest("#rejoin-button")) return;
+  $("#queue-state").addEventListener("click", async (event) => {
+    if (!event.target.closest("#rejoin-button") || !visitorUser) return;
     $("#queue-panel").classList.add("hidden");
     $("#join-panel").classList.remove("hidden");
     $("#visitor-name").value = visitorProfile?.name || "";
@@ -409,14 +444,21 @@ if (ownerMode) {
 
   $("#message-form").addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (!visitorUser || visitorProfile?.status !== "active") return;
     const input = $("#visitor-message");
+    const text = input.value.trim().slice(0, 1000);
+    if (!text) {
+      showError($("#visitor-error"), new Error("Write a message before sending."));
+      input.focus();
+      return;
+    }
     const button = event.currentTarget.querySelector("button");
     button.disabled = true;
     hideError($("#visitor-error"));
     try {
       await set(push(ref(db, `chats/${visitorUser.uid}/messages`)), {
         from: "visitor",
-        text: input.value.trim().slice(0, 1000),
+        text,
         sentAt: serverTimestamp(),
       });
       input.value = "";

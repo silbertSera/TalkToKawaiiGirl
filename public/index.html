@@ -24,14 +24,14 @@
           <p class="eyebrow"><span class="live-dot"></span> A real person is on the other side</p>
           <h1>A little chat,<br><em>just between us.</em></h1>
           <p class="intro-copy">No bots here. Join the line and when it’s your turn, you’ll have a one-on-one chat with me.</p>
-          <div class="trust-note"><span aria-hidden="true">✦</span> One conversation at a time, so everyone gets my full attention.</div>
+          <div class="trust-note"><span aria-hidden="true">✦</span> Every visitor gets a private room. I’ll join when you’re ready.</div>
           <div class="decoration decoration-one" aria-hidden="true">♡</div>
           <div class="decoration decoration-two" aria-hidden="true">✿</div>
         </div>
 
         <div class="card visitor-card">
           <div class="card-top">
-            <div class="avatar" aria-hidden="true"><img src="/owner-avatar.jpg" alt=""></div>
+            <div class="avatar owner-avatar" aria-hidden="true"></div>
             <div>
               <p class="card-kicker">YOUR HUMAN CHAT</p>
               <h2 id="visitor-heading">Come say hello</h2>
@@ -67,12 +67,12 @@
           <div>
             <p class="eyebrow"><span class="live-dot"></span> YOUR PRIVATE INBOX</p>
             <h1>Hey, <em>you’re up.</em></h1>
-            <p class="intro-copy">Pick up the next chat when you’re ready. You can only have one active conversation at a time.</p>
+            <p class="intro-copy">Choose someone from the room list to start or continue a private conversation.</p>
           </div>
           <button id="logout-button" class="button button-quiet hidden" type="button">Sign out</button>
         </div>
         <div id="login-card" class="card login-card">
-          <div class="avatar" aria-hidden="true"><img src="/owner-avatar.jpg" alt=""></div>
+          <div class="avatar owner-avatar" aria-hidden="true"></div>
           <h2>Welcome back</h2>
           <p class="card-copy">Sign in to see the line and chat with visitors.</p>
           <button id="google-login-button" class="button button-primary" type="button">Continue with Google <span aria-hidden="true">→</span></button>
@@ -82,30 +82,29 @@
         <div id="owner-dashboard" class="owner-grid hidden">
           <section class="card active-card">
             <div class="section-title">
-              <div><p class="card-kicker">ONE-ON-ONE</p><h2>In conversation</h2></div>
-              <span id="active-badge" class="count-badge">No active chat</span>
+              <div><p class="card-kicker">PRIVATE ROOM</p><h2>Chat room</h2></div>
+              <span id="room-badge" class="count-badge">Choose a room</span>
             </div>
-            <div id="active-empty" class="empty-state"><span aria-hidden="true">☕</span><p>No chat in progress.<br>Take a breath, then say hello to the next person.</p></div>
-            <div id="active-chat" class="hidden">
-              <div class="active-person"><div class="avatar avatar-small"><img src="/owner-avatar.jpg" alt=""></div><div><strong id="active-name"></strong><span>Just you and them</span></div></div>
+            <div id="room-empty" class="empty-state"><span aria-hidden="true">♡</span><p>Choose someone from the rooms list<br>to open their private chat.</p></div>
+            <div id="room-content" class="hidden">
+              <div class="active-person"><div class="avatar avatar-small owner-avatar" aria-hidden="true"></div><div><strong id="room-name"></strong><span id="room-status"></span></div></div>
               <div id="owner-conversation" class="conversation owner-conversation" role="log" aria-live="polite"></div>
               <form id="owner-message-form" class="message-form">
                 <label class="sr-only" for="owner-message">Your message</label>
                 <input id="owner-message" name="text" maxlength="1000" placeholder="Write a reply…" autocomplete="off" required>
                 <button class="button button-send" aria-label="Send reply" type="submit">↑</button>
               </form>
-              <button id="end-chat-button" class="button button-quiet end-button" type="button">End this conversation</button>
+              <button id="end-room-button" class="button button-quiet end-button hidden" type="button">End this conversation</button>
             </div>
           </section>
           <aside class="card queue-card">
             <div class="section-title">
-              <div><p class="card-kicker">THE LINE</p><h2>Waiting with you</h2></div>
-              <span id="queue-count" class="count-badge">0</span>
+              <div><p class="card-kicker">PRIVATE CHATS</p><h2>Rooms</h2></div>
+              <span id="room-count" class="count-badge">0</span>
             </div>
-            <p class="queue-hint">Only you can start a chat. Visitors can’t message anyone else.</p>
-            <ol id="owner-queue" class="owner-queue"></ol>
-            <div id="queue-empty" class="queue-empty">It’s quiet for now. Your next visitor will appear here.</div>
-            <button id="next-button" class="button button-primary" type="button">Start next chat <span aria-hidden="true">→</span></button>
+            <p class="queue-hint">Tap a name to open their room. Waiting rooms start when you select them.</p>
+            <ol id="owner-rooms" class="owner-queue"></ol>
+            <div id="rooms-empty" class="queue-empty">No visitors yet. New rooms will appear here.</div>
             <p id="owner-error" class="error-message hidden" role="alert"></p>
           </aside>
         </div>
