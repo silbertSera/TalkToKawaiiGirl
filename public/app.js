@@ -33,7 +33,6 @@ let ownerMessageUnsubscribe;
 let ownerMessageUid = null;
 let visitorUser;
 let visitorProfile = null;
-let queueEntries = {};
 let ownerProfiles = {};
 let selectedUid = null;
 
@@ -87,8 +86,15 @@ function addMessages(container, messages) {
     if (!ownMessage) {
       const avatar = document.createElement("span");
       avatar.className = `message-avatar${message.from === "owner" ? " owner-avatar" : ""}`;
-      avatar.textContent = message.from === "visitor" ? "♡" : "";
       avatar.setAttribute("aria-hidden", "true");
+      if (message.from === "owner") {
+        const image = document.createElement("img");
+        image.src = "/owner-avatar.jpg?v=2";
+        image.alt = "";
+        avatar.append(image);
+      } else {
+        avatar.textContent = "♡";
+      }
       row.append(avatar);
     }
     row.append(bubble);
@@ -101,32 +107,31 @@ function addMessages(container, messages) {
 function showVisitorState() {
   const uid = visitorUser?.uid;
   if (!uid) return;
-  const queueEntry = queueEntries[uid];
   const status = visitorProfile?.status;
-  const isWaiting = Boolean(queueEntry && status === "waiting");
-  const isActive = Boolean(queueEntry && status === "active");
-  const isEnded = !queueEntry && status === "ended";
+  const isWaiting = status === "waiting";
+  const isActive = status === "active";
+  const isEnded = status === "ended";
   const joined = isWaiting || isActive;
 
   $("#join-panel").classList.toggle("hidden", joined || isEnded);
-  $("#queue-panel").classList.toggle("hidden", !joined && !isEnded);
+  $("#room-panel").classList.toggle("hidden", !joined && !isEnded);
   $("#conversation").classList.toggle("hidden", !isActive);
   $("#message-form").classList.toggle("hidden", !isActive);
 
-  const state = $("#queue-state");
+  const state = $("#room-state");
   const name = visitorProfile?.name || "friend";
   if (isWaiting) {
-    state.innerHTML = `<div class="queue-icon" aria-hidden="true">♡</div><h3>Your room is ready, ${escapeText(name)}!</h3><p>Your private room is open. I’ll join you when I’m ready to chat.</p>`;
+    state.innerHTML = `<div class="room-icon" aria-hidden="true">♡</div><h3>Your room is ready, ${escapeText(name)}!</h3><p>Your private room is open. I’ll join you when I’m ready to chat.</p>`;
     $("#visitor-heading").textContent = "Your room is ready";
     return;
   }
   if (isActive) {
-    state.innerHTML = `<div class="queue-icon" aria-hidden="true">✿</div><h3>We’re chatting, ${escapeText(name)}!</h3><p>This room is private between you and me.</p>`;
+    state.innerHTML = `<div class="room-icon" aria-hidden="true">✿</div><h3>We’re chatting, ${escapeText(name)}!</h3><p>This room is private between you and me.</p>`;
     $("#visitor-heading").textContent = "We’re chatting";
     return;
   }
   if (isEnded) {
-    state.innerHTML = `<div class="queue-icon" aria-hidden="true">♡</div><h3>Thanks for stopping by!</h3><p>This conversation has ended.</p><button id="rejoin-button" class="button button-primary" type="button">Request another chat <span aria-hidden="true">→</span></button>`;
+    state.innerHTML = `<div class="room-icon" aria-hidden="true">♡</div><h3>Thanks for stopping by!</h3><p>This conversation has ended.</p><button id="rejoin-button" class="button button-primary" type="button">Request another chat <span aria-hidden="true">→</span></button>`;
     $("#visitor-heading").textContent = "Chat complete";
     return;
   }
@@ -140,7 +145,7 @@ function escapeText(value) {
 }
 
 function syncVisitorMessages() {
-  const active = visitorProfile?.status === "active" && Boolean(queueEntries[visitorUser?.uid]);
+  const active = visitorProfile?.status === "active";
   $("#conversation").classList.toggle("hidden", !active);
   $("#message-form").classList.toggle("hidden", !active);
   if (active && !visitorMessageUnsubscribe) {
@@ -163,22 +168,18 @@ function listenToVisitor(user) {
   visitorMessageUnsubscribe = null;
   visitorUser = user;
   visitorProfile = null;
-  queueEntries = {};
-  visitorUnsubscribers.push(
-    onValue(ref(db, `profiles/${user.uid}`), (snapshot) => {
+  visitorUnsubscribers.push(onValue(
+    ref(db, `profiles/${user.uid}`),
+    (snapshot) => {
       visitorProfile = snapshot.val();
       showVisitorState();
       syncVisitorMessages();
-    }, (error) => showError($("#visitor-error"), error)),
-    onValue(ref(db, `queue/${user.uid}`), (snapshot) => {
-      queueEntries = snapshot.exists() ? { [user.uid]: snapshot.val() } : {};
-      showVisitorState();
-      syncVisitorMessages();
-    }, (error) => showError($("#visitor-error"), error)),
-  );
+    },
+    (error) => showError($("#visitor-error"), error),
+  ));
 }
 
-function makeRoomRow(uid, entry) {
+function makeRoomRow(uid, profile) {
   const item = document.createElement("li");
   const button = document.createElement("button");
   button.type = "button";
@@ -186,29 +187,29 @@ function makeRoomRow(uid, entry) {
   button.dataset.roomUid = uid;
   const name = document.createElement("span");
   name.className = "room-button-name";
-  name.textContent = ownerProfiles[uid]?.name || "Visitor";
+  name.textContent = profile.name || "Visitor";
   const status = document.createElement("span");
   status.className = "room-status-pill";
-  status.textContent = entry.status === "active" ? "In chat" : "Waiting";
+  status.textContent = profile.status === "active" ? "In chat" : "Ready";
   button.append(name, status);
   item.append(button);
   return item;
 }
 
 function renderOwner() {
-  const rooms = Object.entries(queueEntries).sort((a, b) =>
-    (ownerProfiles[a[0]]?.name || "Visitor").localeCompare(ownerProfiles[b[0]]?.name || "Visitor"));
-  if (selectedUid && !queueEntries[selectedUid]) selectedUid = null;
+  const rooms = Object.entries(ownerProfiles)
+    .filter(([, profile]) => profile.status === "waiting" || profile.status === "active")
+    .sort((a, b) => (a[1].name || "Visitor").localeCompare(b[1].name || "Visitor"));
+  if (selectedUid && !rooms.some(([uid]) => uid === selectedUid)) selectedUid = null;
 
   const roomList = $("#owner-rooms");
   roomList.replaceChildren(...rooms.map(([uid, entry]) => makeRoomRow(uid, entry)));
   $("#room-count").textContent = String(rooms.length);
   $("#rooms-empty").classList.toggle("hidden", rooms.length > 0);
 
-  const selectedEntry = selectedUid ? queueEntries[selectedUid] : null;
   const profile = selectedUid ? ownerProfiles[selectedUid] : null;
-  const roomOpen = Boolean(selectedEntry);
-  const roomActive = roomOpen && profile?.status === "active";
+  const roomOpen = Boolean(profile && (profile.status === "waiting" || profile.status === "active"));
+  const roomActive = roomOpen && profile.status === "active";
   $("#room-empty").classList.toggle("hidden", roomOpen);
   $("#room-content").classList.toggle("hidden", !roomOpen);
   $("#room-badge").textContent = roomActive ? "In chat" : roomOpen ? "Waiting" : "Choose a room";
@@ -224,7 +225,6 @@ function renderOwner() {
 function syncOwnerMessages() {
   const canRead = Boolean(
     selectedUid &&
-    queueEntries[selectedUid] &&
     ownerProfiles[selectedUid]?.status === "active",
   );
   const uid = canRead ? selectedUid : null;
@@ -245,16 +245,14 @@ function syncOwnerMessages() {
 
 function listenToOwner() {
   cleanup(ownerUnsubscribers);
-  ownerUnsubscribers.push(
-    onValue(ref(db, "queue"), (snapshot) => {
-      queueEntries = snapshot.val() || {};
-      renderOwner();
-    }, (error) => showError($("#owner-error"), error)),
-    onValue(ref(db, "profiles"), (snapshot) => {
+  ownerUnsubscribers.push(onValue(
+    ref(db, "profiles"),
+    (snapshot) => {
       ownerProfiles = snapshot.val() || {};
       renderOwner();
-    }, (error) => showError($("#owner-error"), error)),
-  );
+    },
+    (error) => showError($("#owner-error"), error),
+  ));
 }
 
 function showLogin() {
@@ -357,12 +355,9 @@ if (ownerMode) {
     selectedUid = uid;
     hideError($("#owner-error"));
     renderOwner();
-    if (queueEntries[uid]?.status !== "waiting") return;
+    if (ownerProfiles[uid]?.status !== "waiting") return;
     try {
-      await update(ref(db), {
-        [`profiles/${uid}/status`]: "active",
-        [`queue/${uid}/status`]: "active",
-      });
+      await update(ref(db, `profiles/${uid}`), { status: "active" });
     } catch (error) {
       showError($("#owner-error"), error);
     }
@@ -401,7 +396,6 @@ if (ownerMode) {
     hideError($("#owner-error"));
     try {
       await update(ref(db), {
-        [`queue/${uid}`]: null,
         [`profiles/${uid}/status`]: "ended",
       });
       selectedUid = null;
@@ -429,10 +423,7 @@ if (ownerMode) {
     const name = String(new FormData(event.currentTarget).get("name") || "").trim().slice(0, 40);
     try {
       if (!name) throw new Error("Add a name to open your private room.");
-      await update(ref(db), {
-        [`profiles/${uid}`]: { name, status: "waiting" },
-        [`queue/${uid}`]: { joinedAt: serverTimestamp(), status: "waiting" },
-      });
+      await set(ref(db, `profiles/${uid}`), { name, status: "waiting" });
       hideError($("#visitor-error"));
     } catch (error) {
       showError($("#visitor-error"), error);
@@ -441,9 +432,9 @@ if (ownerMode) {
     }
   });
 
-  $("#queue-state").addEventListener("click", async (event) => {
+  $("#room-state").addEventListener("click", async (event) => {
     if (!event.target.closest("#rejoin-button") || !visitorUser) return;
-    $("#queue-panel").classList.add("hidden");
+    $("#room-panel").classList.add("hidden");
     $("#join-panel").classList.remove("hidden");
     $("#visitor-name").value = visitorProfile?.name || "";
     $("#visitor-name").focus();

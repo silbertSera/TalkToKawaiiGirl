@@ -2,28 +2,11 @@
   "rules": {
     ".read": false,
     ".write": false,
-    "queue": {
-      ".read": "auth != null && auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83'",
-      "$uid": {
-        ".read": "auth != null && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || auth.uid == $uid)",
-        ".write": "auth != null && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || (auth.uid == $uid && !data.exists() && newData.hasChildren(['joinedAt', 'status']) && newData.child('status').val() == 'waiting'))",
-        ".validate": "newData.hasChildren(['joinedAt', 'status']) && newData.child('joinedAt').isNumber() && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'active')",
-        "joinedAt": {
-          ".validate": "newData.isNumber()"
-        },
-        "status": {
-          ".validate": "newData.val() == 'waiting' || newData.val() == 'active'"
-        },
-        "$other": {
-          ".validate": "false"
-        }
-      }
-    },
     "profiles": {
       ".read": "auth != null && auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83'",
       "$uid": {
         ".read": "auth != null && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || auth.uid == $uid)",
-        ".write": "auth != null && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || (auth.uid == $uid && data.child('status').val() != 'active' && !root.child('queue').child(auth.uid).exists()))",
+        ".write": "auth != null && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || (auth.uid == $uid && data.child('status').val() != 'active'))",
         ".validate": "newData.hasChildren(['name', 'status']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 40 && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'active' || newData.child('status').val() == 'ended') && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || newData.child('status').val() == 'waiting')",
         "name": {
           ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"

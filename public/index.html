@@ -31,7 +31,7 @@
 
         <div class="card visitor-card">
           <div class="card-top">
-            <div class="avatar owner-avatar" aria-hidden="true"></div>
+            <div class="avatar owner-avatar" aria-hidden="true"><img src="/owner-avatar.jpg?v=2" alt=""></div>
             <div>
               <p class="card-kicker">YOUR HUMAN CHAT</p>
               <h2 id="visitor-heading">Come say hello</h2>
@@ -49,8 +49,8 @@
             <p class="fine-print"><span aria-hidden="true">♡</span> Your chat is private between us. Please don’t share sensitive information.</p>
           </div>
 
-          <div id="queue-panel" class="hidden">
-            <div id="queue-state" class="queue-state"></div>
+          <div id="room-panel" class="hidden">
+            <div id="room-state" class="room-state"></div>
             <div id="conversation" class="conversation hidden" role="log" aria-live="polite"></div>
             <form id="message-form" class="message-form hidden">
               <label class="sr-only" for="visitor-message">Your message</label>
@@ -72,7 +72,7 @@
           <button id="logout-button" class="button button-quiet hidden" type="button">Sign out</button>
         </div>
         <div id="login-card" class="card login-card">
-          <div class="avatar owner-avatar" aria-hidden="true"></div>
+          <div class="avatar owner-avatar" aria-hidden="true"><img src="/owner-avatar.jpg?v=2" alt=""></div>
           <h2>Welcome back</h2>
           <p class="card-copy">Sign in to see visitor rooms and start private chats.</p>
           <button id="google-login-button" class="button button-primary" type="button" disabled>Continue with Google <span aria-hidden="true">→</span></button>
@@ -87,7 +87,7 @@
             </div>
             <div id="room-empty" class="empty-state"><span aria-hidden="true">♡</span><p>Choose someone from the rooms list<br>to open their private chat.</p></div>
             <div id="room-content" class="hidden">
-              <div class="active-person"><div class="avatar avatar-small owner-avatar" aria-hidden="true"></div><div><strong id="room-name"></strong><span id="room-status"></span></div></div>
+              <div class="active-person"><div class="avatar avatar-small owner-avatar" aria-hidden="true"><img src="/owner-avatar.jpg?v=2" alt=""></div><div><strong id="room-name"></strong><span id="room-status"></span></div></div>
               <div id="owner-conversation" class="conversation owner-conversation" role="log" aria-live="polite"></div>
               <form id="owner-message-form" class="message-form">
                 <label class="sr-only" for="owner-message">Your message</label>
@@ -97,14 +97,14 @@
               <button id="end-room-button" class="button button-quiet end-button hidden" type="button">End this conversation</button>
             </div>
           </section>
-          <aside class="card queue-card">
+          <aside class="card rooms-card">
             <div class="section-title">
               <div><p class="card-kicker">PRIVATE CHATS</p><h2>Rooms</h2></div>
               <span id="room-count" class="count-badge">0</span>
             </div>
-            <p class="queue-hint">Tap any name to open their room and start chatting.</p>
-            <ol id="owner-rooms" class="owner-queue"></ol>
-            <div id="rooms-empty" class="queue-empty">No visitors yet. New rooms will appear here.</div>
+            <p class="rooms-hint">Tap any name to open their room and start chatting.</p>
+            <ol id="owner-rooms" class="owner-room-list"></ol>
+            <div id="rooms-empty" class="rooms-empty-state">No visitors yet. New rooms will appear here.</div>
             <p id="owner-error" class="error-message hidden" role="alert"></p>
           </aside>
         </div>

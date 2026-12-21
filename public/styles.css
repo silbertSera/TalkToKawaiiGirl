@@ -53,7 +53,8 @@ h1 em { color: var(--rose); font-weight: 600; }
 .visitor-card { min-height: 386px; padding: 27px; }
 .card-top { display: flex; align-items: center; gap: 12px; padding-bottom: 23px; border-bottom: 1px solid var(--line); }
 .avatar { flex: 0 0 auto; display: grid; width: 42px; height: 42px; place-items: center; overflow: hidden; border: 1px solid #f5d9d8; border-radius: 50%; background-color: #fae9e9; color: var(--rose-dark); font-family: "Playfair Display", Georgia, serif; font-size: 20px; }
-.owner-avatar { background: #fae9e9 url("/owner-avatar.jpg") center 32% / cover no-repeat; }
+.owner-avatar { background-color: #fae9e9; }
+.owner-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 32%; }
 .card-kicker { margin: 0 0 4px; font-size: 9px; letter-spacing: .14em; }
 .card h2 { margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: 21px; font-weight: 600; }
 .status-pill { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; padding: 7px 10px; border-radius: 30px; background: #f2f8f3; color: #5d8b6c; font-size: 10px; font-weight: 700; }
@@ -71,17 +72,17 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
 .button-primary span { font-size: 15px; font-weight: 400; }
 .fine-print { margin: 19px 0 0; color: #a09396; font-size: 10px; text-align: center; }
 .fine-print span { color: var(--rose); }
-.queue-state { padding: 20px 0 15px; }
-.queue-icon { display: grid; width: 52px; height: 52px; margin: 0 auto 12px; place-items: center; border-radius: 50%; background: #fff2ee; color: var(--rose-dark); font-size: 23px; }
-.queue-state h3 { margin: 0 0 6px; font-family: "Playfair Display", Georgia, serif; font-size: 20px; text-align: center; }
-.queue-state p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; text-align: center; }
-.queue-state strong { color: var(--rose-dark); }
+.room-state { padding: 20px 0 15px; }
+.room-icon { display: grid; width: 52px; height: 52px; margin: 0 auto 12px; place-items: center; border-radius: 50%; background: #fff2ee; color: var(--rose-dark); font-size: 23px; }
+.room-state h3 { margin: 0 0 6px; font-family: "Playfair Display", Georgia, serif; font-size: 20px; text-align: center; }
+.room-state p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; text-align: center; }
 .conversation { display: flex; flex-direction: column; gap: 11px; height: 220px; overflow-y: auto; padding: 14px; border: 1px solid rgba(220, 232, 236, .95); border-radius: 14px; background: #f8fcfd; }
 .message-row { display: flex; width: 100%; gap: 7px; align-items: flex-end; }
 .message-row.visitor { justify-content: flex-end; }
 .message-row.owner { justify-content: flex-start; }
 .message-avatar { flex: 0 0 27px; width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid #e8dfec; border-radius: 50%; background: #f8eff8; color: var(--rose-dark); font-size: 12px; }
 .message-avatar.owner-avatar { background-color: #fae9e9; }
+.message-avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 32%; }
 .bubble { max-width: 83%; padding: 10px 12px; border-radius: 14px; color: #594f53; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; box-shadow: 0 2px 6px rgba(80, 95, 110, .06); }
 .bubble.visitor { border-bottom-right-radius: 4px; background: #e8f5fb; }
 .bubble.owner { border-bottom-left-radius: 4px; background: #fff0ec; }
@@ -104,7 +105,7 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
 .login-card .card-copy { margin: 0 0 21px; }
 .login-card form { text-align: left; }
 .owner-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(285px, .8fr); gap: 20px; align-items: start; }
-.active-card, .queue-card { min-height: 352px; padding: 23px; }
+.active-card, .rooms-card { min-height: 352px; padding: 23px; }
 .section-title { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 18px; }
 .section-title h2 { font-size: 20px; }
 .count-badge { padding: 7px 10px; border-radius: 30px; background: #faf2f0; color: #947a7e; font-size: 10px; font-weight: 700; white-space: nowrap; }
@@ -118,18 +119,13 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
 .active-person span { color: var(--muted); font-size: 10px; }
 .owner-conversation { height: 208px; }
 .end-button { width: 100%; margin-top: 11px; }
-.queue-hint { margin: -5px 0 12px; color: var(--muted); font-size: 10px; line-height: 1.6; }
-.owner-queue { display: grid; gap: 7px; max-height: 230px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
-.queue-person { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 12px; border: 1px solid #f2e9e6; border-radius: 10px; background: #fffdfc; }
+.rooms-hint { margin: -5px 0 12px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.owner-room-list { display: grid; gap: 7px; max-height: 230px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
 .room-button { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 12px; border: 1px solid #e3edef; border-radius: 12px; background: rgba(255, 255, 255, .96); color: var(--ink); text-align: left; }
 .room-button:hover, .room-button.selected { border-color: #df9aa0; background: #fff5f3; }
 .room-button-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 700; }
 .room-status-pill { flex: 0 0 auto; color: #947a7e; font-size: 10px; }
-.queue-person-name { display: flex; min-width: 0; align-items: center; gap: 9px; font-size: 11px; font-weight: 600; }
-.queue-number { display: grid; flex: 0 0 auto; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: #faeceb; color: var(--rose-dark); font-size: 10px; }
-.queue-time { color: #a29497; font-size: 9px; white-space: nowrap; }
-.queue-empty { padding: 30px 12px; color: #a09396; font-size: 11px; line-height: 1.6; text-align: center; }
-.queue-card .button-primary { margin-top: 13px; }
+.rooms-empty-state { padding: 30px 12px; color: #a09396; font-size: 11px; line-height: 1.6; text-align: center; }
 .footer { display: flex; justify-content: center; align-items: center; gap: 7px; padding: 18px 0 24px; color: #aa9b9e; font-size: 10px; }
 .footer span:last-child { color: var(--rose); }
 
@@ -152,7 +148,7 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
   .owner-layout { padding: 38px 0; }
   .owner-heading h1 { font-size: 42px; }
   .owner-grid { grid-template-columns: 1fr; }
-  .active-card, .queue-card { min-height: auto; padding: 19px; }
+  .active-card, .rooms-card { min-height: auto; padding: 19px; }
   .empty-state { min-height: 190px; }
   .status-pill { padding: 6px 8px; font-size: 9px; }
 }
