@@ -52,8 +52,7 @@ h1 em { color: var(--rose); font-weight: 600; }
 .decoration-two { bottom: 76px; right: -15px; font-size: 33px; transform: rotate(-15deg); }
 
 .card { position: relative; isolation: isolate; border: 1px solid rgba(240, 229, 226, .95); border-radius: 20px; background: rgba(255, 254, 254, .96); box-shadow: 0 22px 65px rgba(117, 83, 87, .08), 0 2px 6px rgba(117, 83, 87, .03); }
-.card::before, .card::after { position: absolute; z-index: -1; pointer-events: none; }
-.card::before { content: "✿"; left: 13px; bottom: 8px; color: rgba(216, 118, 129, .44); font-size: 30px; line-height: 1; }
+.card::after { position: absolute; z-index: -1; pointer-events: none; }
 .card::after { content: ""; top: 0; right: 0; width: 116px; height: 118px; border-top-right-radius: inherit; background: url("/frame-flower-garland.png") top right / contain no-repeat; opacity: .43; }
 .card > * { position: relative; z-index: 1; }
 .visitor-card { min-height: 386px; padding: 27px; }
@@ -163,7 +162,6 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
   .trust-note { align-items: flex-start; font-size: 10px; line-height: 1.5; }
   .visitor-card { padding: 21px; }
   .card::after { width: 82px; height: 84px; opacity: .34; }
-  .card::before { left: 9px; bottom: 6px; font-size: 23px; }
   .owner-layout { padding: 38px 0; }
   .owner-heading h1 { font-size: 42px; }
   .owner-grid { grid-template-columns: 1fr; }
