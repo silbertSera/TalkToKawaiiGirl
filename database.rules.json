@@ -1,0 +1,38 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "queue": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && (auth.uid == 'REPLACE_WITH_OWNER_UID' || (auth.uid == $uid && !data.exists() && newData.hasChildren(['joinedAt']) && newData.numChildren() == 1 && newData.child('joinedAt').val() == now))",
+        ".validate": "newData.hasChildren(['joinedAt']) && newData.numChildren() == 1 && newData.child('joinedAt').isNumber()"
+      }
+    },
+    "activeUid": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid == 'REPLACE_WITH_OWNER_UID' && ((!data.exists() && newData.exists() && root.child('queue').child(newData.val()).exists()) || (data.exists() && !newData.exists()))",
+      ".validate": "!newData.exists() || newData.isString()"
+    },
+    "profiles": {
+      ".read": "auth != null && auth.uid == 'REPLACE_WITH_OWNER_UID'",
+      "$uid": {
+        ".read": "auth != null && (auth.uid == 'REPLACE_WITH_OWNER_UID' || auth.uid == $uid)",
+        ".write": "auth != null && (auth.uid == 'REPLACE_WITH_OWNER_UID' || (auth.uid == $uid && root.child('activeUid').val() != auth.uid && !root.child('queue').child(auth.uid).exists()))",
+        ".validate": "newData.hasChildren(['name', 'status']) && newData.numChildren() == 2 && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 40 && (auth.uid == 'REPLACE_WITH_OWNER_UID' || newData.child('status').val() == 'waiting')"
+      }
+    },
+    "chats": {
+      "$uid": {
+        "messages": {
+          ".read": "auth != null && (auth.uid == 'REPLACE_WITH_OWNER_UID' || auth.uid == $uid)",
+          ".write": "auth != null && auth.uid == 'REPLACE_WITH_OWNER_UID' && !newData.exists()",
+          "$messageId": {
+            ".write": "auth != null && !data.exists() && root.child('activeUid').val() == $uid && ((auth.uid == $uid && newData.child('from').val() == 'visitor') || (auth.uid == 'REPLACE_WITH_OWNER_UID' && newData.child('from').val() == 'owner'))",
+            ".validate": "newData.hasChildren(['from', 'text', 'sentAt']) && newData.numChildren() == 3 && (newData.child('from').val() == 'visitor' || newData.child('from').val() == 'owner') && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 1000 && newData.child('sentAt').val() == now"
+          }
+        }
+      }
+    }
+  }
+}

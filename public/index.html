@@ -7,7 +7,7 @@
     <meta name="description" content="A cozy little place to chat with a real person. Join the line and talk one-on-one.">
     <title>Talk to Kawaii Girl</title>
     <link rel="stylesheet" href="/styles.css">
-    <script src="/app.js" defer></script>
+    <script src="/app.js" type="module"></script>
   </head>
   <body>
     <main class="shell">
@@ -75,11 +75,7 @@
           <div class="avatar" aria-hidden="true">K</div>
           <h2>Welcome back</h2>
           <p class="card-copy">Sign in to see the line and chat with visitors.</p>
-          <form id="login-form">
-            <label for="owner-password">Owner password</label>
-            <input id="owner-password" name="password" type="password" autocomplete="current-password" required>
-            <button class="button button-primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
-          </form>
+          <button id="google-login-button" class="button button-primary" type="button">Continue with Google <span aria-hidden="true">→</span></button>
           <p id="login-error" class="error-message hidden" role="alert"></p>
         </div>
 
