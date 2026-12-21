@@ -3,8 +3,9 @@
     ".read": false,
     ".write": false,
     "queue": {
-      ".read": "auth != null",
+      ".read": "auth != null && auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83'",
       "$uid": {
+        ".read": "auth != null && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || auth.uid == $uid)",
         ".write": "auth != null && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || (auth.uid == $uid && !data.exists() && newData.hasChildren(['joinedAt', 'status']) && newData.child('status').val() == 'waiting'))",
         ".validate": "newData.hasChildren(['joinedAt', 'status']) && newData.child('joinedAt').isNumber() && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'active')",
         "joinedAt": {

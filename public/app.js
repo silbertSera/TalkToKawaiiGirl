@@ -4,7 +4,7 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   signInAnonymously,
-  signInWithPopup,
+  signInWithRedirect,
   signOut,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
@@ -55,11 +55,6 @@ function cleanup(unsubscribers) {
 function friendlyTime(value) {
   if (!value) return "";
   return new Date(value).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-}
-
-function sortedRooms(entries) {
-  return Object.entries(entries).sort((a, b) =>
-    (a[1].joinedAt || 0) - (b[1].joinedAt || 0) || a[0].localeCompare(b[0]));
 }
 
 function messagesForDisplay(snapshot) {
@@ -121,10 +116,7 @@ function showVisitorState() {
   const state = $("#queue-state");
   const name = visitorProfile?.name || "friend";
   if (isWaiting) {
-    const position = sortedRooms(queueEntries)
-      .filter(([, entry]) => entry.status === "waiting")
-      .findIndex(([entryUid]) => entryUid === uid) + 1;
-    state.innerHTML = `<div class="queue-icon" aria-hidden="true">♡</div><h3>You’re in line, ${escapeText(name)}!</h3><p>Your private room is ready. You’re <strong>#${position}</strong> in line.<br>I’ll join your room when it’s your turn.</p>`;
+    state.innerHTML = `<div class="queue-icon" aria-hidden="true">♡</div><h3>Your room is ready, ${escapeText(name)}!</h3><p>Your private room is open. I’ll join you when I’m ready to chat.</p>`;
     $("#visitor-heading").textContent = "Your room is ready";
     return;
   }
@@ -134,7 +126,7 @@ function showVisitorState() {
     return;
   }
   if (isEnded) {
-    state.innerHTML = `<div class="queue-icon" aria-hidden="true">♡</div><h3>Thanks for stopping by!</h3><p>This conversation has ended.</p><button id="rejoin-button" class="button button-primary" type="button">Join the line again <span aria-hidden="true">→</span></button>`;
+    state.innerHTML = `<div class="queue-icon" aria-hidden="true">♡</div><h3>Thanks for stopping by!</h3><p>This conversation has ended.</p><button id="rejoin-button" class="button button-primary" type="button">Request another chat <span aria-hidden="true">→</span></button>`;
     $("#visitor-heading").textContent = "Chat complete";
     return;
   }
@@ -178,8 +170,8 @@ function listenToVisitor(user) {
       showVisitorState();
       syncVisitorMessages();
     }, (error) => showError($("#visitor-error"), error)),
-    onValue(ref(db, "queue"), (snapshot) => {
-      queueEntries = snapshot.val() || {};
+    onValue(ref(db, `queue/${user.uid}`), (snapshot) => {
+      queueEntries = snapshot.exists() ? { [user.uid]: snapshot.val() } : {};
       showVisitorState();
       syncVisitorMessages();
     }, (error) => showError($("#visitor-error"), error)),
@@ -204,7 +196,8 @@ function makeRoomRow(uid, entry) {
 }
 
 function renderOwner() {
-  const rooms = sortedRooms(queueEntries);
+  const rooms = Object.entries(queueEntries).sort((a, b) =>
+    (ownerProfiles[a[0]]?.name || "Visitor").localeCompare(ownerProfiles[b[0]]?.name || "Visitor"));
   if (selectedUid && !queueEntries[selectedUid]) selectedUid = null;
 
   const roomList = $("#owner-rooms");
@@ -302,9 +295,15 @@ async function handleAuthState(user) {
     return;
   }
   if (!user.isAnonymous) {
-    $("#join-panel").classList.add("hidden");
-    $("#queue-panel").classList.remove("hidden");
-    showError($("#visitor-error"), new Error("You’re signed in as the owner. Use the private owner dashboard to manage rooms."));
+    if (user.uid === OWNER_UID) {
+      window.location.replace("/admin");
+      return;
+    }
+    try {
+      await signOut(auth);
+    } catch (error) {
+      showError($("#visitor-error"), error);
+    }
     return;
   }
   listenToVisitor(user);
@@ -341,10 +340,13 @@ if (ownerMode) {
       showError($("#login-error"), new Error("Firebase is still connecting. Please reload and try again."));
       return;
     }
+    const button = $("#google-login-button");
+    button.disabled = true;
     try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
+      await signInWithRedirect(auth, new GoogleAuthProvider());
     } catch (error) {
       showError($("#login-error"), error);
+      button.disabled = false;
     }
   });
 
@@ -426,7 +428,7 @@ if (ownerMode) {
     const uid = visitorUser.uid;
     const name = String(new FormData(event.currentTarget).get("name") || "").trim().slice(0, 40);
     try {
-      if (!name) throw new Error("Add a name before joining the line.");
+      if (!name) throw new Error("Add a name to open your private room.");
       await update(ref(db), {
         [`profiles/${uid}`]: { name, status: "waiting" },
         [`queue/${uid}`]: { joinedAt: serverTimestamp(), status: "waiting" },

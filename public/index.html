@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#fff9f5">
-    <meta name="description" content="A cozy little place to chat with a real person. Join the line and talk one-on-one.">
+    <meta name="description" content="A cozy little place to request a private chat with a real person.">
     <title>Talk to Kawaii Girl</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/app.js" type="module"></script>
@@ -23,8 +23,8 @@
         <div class="intro">
           <p class="eyebrow"><span class="live-dot"></span> A real person is on the other side</p>
           <h1>A little chat,<br><em>just between us.</em></h1>
-          <p class="intro-copy">No bots here. Join the line and when it’s your turn, you’ll have a one-on-one chat with me.</p>
-          <div class="trust-note"><span aria-hidden="true">✦</span> Every visitor gets a private room. I’ll join when you’re ready.</div>
+          <p class="intro-copy">No bots here. Leave your name to open a private room, and I’ll join when I’m ready to chat.</p>
+          <div class="trust-note"><span aria-hidden="true">✦</span> Your private room will be ready whenever I’m available.</div>
           <div class="decoration decoration-one" aria-hidden="true">♡</div>
           <div class="decoration decoration-two" aria-hidden="true">✿</div>
         </div>
@@ -40,11 +40,11 @@
           </div>
 
           <div id="join-panel">
-            <p class="card-copy">Leave your name to take a place in line. I’ll let you know when I’m ready to chat.</p>
+            <p class="card-copy">Leave your name to open a private room. I’ll join it when I’m ready to chat.</p>
             <form id="join-form">
               <label for="visitor-name">What should I call you?</label>
               <input id="visitor-name" name="name" maxlength="40" autocomplete="nickname" placeholder="Your name" required>
-              <button class="button button-primary" type="submit">Join the line <span aria-hidden="true">→</span></button>
+              <button class="button button-primary" type="submit">Open my room <span aria-hidden="true">→</span></button>
             </form>
             <p class="fine-print"><span aria-hidden="true">♡</span> Your chat is private between us. Please don’t share sensitive information.</p>
           </div>
@@ -74,7 +74,7 @@
         <div id="login-card" class="card login-card">
           <div class="avatar owner-avatar" aria-hidden="true"></div>
           <h2>Welcome back</h2>
-          <p class="card-copy">Sign in to see the line and chat with visitors.</p>
+          <p class="card-copy">Sign in to see visitor rooms and start private chats.</p>
           <button id="google-login-button" class="button button-primary" type="button" disabled>Continue with Google <span aria-hidden="true">→</span></button>
           <p id="login-error" class="error-message hidden" role="alert"></p>
         </div>
@@ -102,7 +102,7 @@
               <div><p class="card-kicker">PRIVATE CHATS</p><h2>Rooms</h2></div>
               <span id="room-count" class="count-badge">0</span>
             </div>
-            <p class="queue-hint">Tap a name to open their room. Waiting rooms start when you select them.</p>
+            <p class="queue-hint">Tap any name to open their room and start chatting.</p>
             <ol id="owner-rooms" class="owner-queue"></ol>
             <div id="rooms-empty" class="queue-empty">No visitors yet. New rooms will appear here.</div>
             <p id="owner-error" class="error-message hidden" role="alert"></p>
