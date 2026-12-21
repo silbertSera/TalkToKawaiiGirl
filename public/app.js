@@ -75,8 +75,9 @@ function addMessages(container, messages, reactions, currentUid) {
   container.replaceChildren();
   for (const message of messages) {
     const ownMessage = message.from === (ownerMode ? "owner" : "visitor");
+    const hasAvatar = !ownMessage && message.from === "owner";
     const row = document.createElement("div");
-    row.className = `message-row ${message.from}${ownMessage ? " own-message" : ""}`;
+    row.className = `message-row ${message.from}${hasAvatar ? " with-avatar" : ""}`;
     const bubble = document.createElement("div");
     bubble.className = `bubble ${message.from === "visitor" ? "visitor" : "owner"}`;
     const meta = document.createElement("span");
@@ -105,21 +106,21 @@ function addMessages(container, messages, reactions, currentUid) {
       count.textContent = String(heartCount);
       reaction.append(count);
     }
-    if (!ownMessage) {
+    if (hasAvatar) {
       const avatar = document.createElement("span");
-      avatar.className = `message-avatar${message.from === "owner" ? " owner-avatar" : ""}`;
+      avatar.className = "message-avatar owner-avatar";
       avatar.setAttribute("aria-hidden", "true");
-      if (message.from === "owner") {
-        const image = document.createElement("img");
-        image.src = "/owner-avatar.jpg?v=2";
-        image.alt = "";
-        avatar.append(image);
-      } else {
-        avatar.textContent = "♡";
-      }
+      const image = document.createElement("img");
+      image.src = "/owner-avatar.jpg?v=2";
+      image.alt = "";
+      avatar.append(image);
       row.append(avatar);
     }
-    row.append(bubble, reaction);
+    if (message.from === "visitor") {
+      row.append(reaction, bubble);
+    } else {
+      row.append(bubble, reaction);
+    }
     container.append(row);
   }
   container.dataset.signature = signature;

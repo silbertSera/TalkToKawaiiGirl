@@ -83,8 +83,8 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
 .message-avatar { flex: 0 0 27px; width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid #e8dfec; border-radius: 50%; background: #f8eff8; color: var(--rose-dark); font-size: 12px; }
 .message-avatar.owner-avatar { background-color: #fae9e9; }
 .message-avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 32%; }
-.bubble { max-width: calc(100% - 78px); padding: 10px 12px; border-radius: 14px; color: #594f53; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; box-shadow: 0 2px 6px rgba(80, 95, 110, .06); }
-.message-row.own-message .bubble { max-width: calc(100% - 44px); }
+.bubble { max-width: calc(100% - 44px); padding: 10px 12px; border-radius: 14px; color: #594f53; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; box-shadow: 0 2px 6px rgba(80, 95, 110, .06); }
+.message-row.with-avatar .bubble { max-width: calc(100% - 78px); }
 .bubble.visitor { border-bottom-right-radius: 4px; background: #e8f5fb; }
 .bubble.owner { border-bottom-left-radius: 4px; background: #fff0ec; }
 .bubble-meta { display: block; margin-bottom: 3px; color: #a38e91; font-size: 9px; }
@@ -157,8 +157,8 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
   .empty-state { min-height: 190px; }
   .status-pill { padding: 6px 8px; font-size: 9px; }
   .heart-reaction { flex-basis: 40px; min-width: 40px; min-height: 40px; font-size: 19px; }
-  .message-row .bubble { max-width: calc(100% - 86px); }
-  .message-row.own-message .bubble { max-width: calc(100% - 48px); }
+  .message-row .bubble { max-width: calc(100% - 48px); }
+  .message-row.with-avatar .bubble { max-width: calc(100% - 86px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
