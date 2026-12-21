@@ -20,9 +20,8 @@ body {
   min-height: 100vh;
   color: var(--ink);
   background:
-    radial-gradient(ellipse at 12% 18%, rgba(250, 225, 222, .58), transparent 34rem),
-    radial-gradient(ellipse at 87% 80%, rgba(248, 231, 220, .5), transparent 32rem),
-    var(--cream);
+    linear-gradient(rgba(255, 249, 245, .72), rgba(255, 249, 245, .78)),
+    url("/chat-background.jpeg") center / cover fixed;
 }
 
 button, input { font: inherit; }
@@ -55,7 +54,8 @@ h1 em { color: var(--rose); font-weight: 600; }
 .card { border: 1px solid rgba(240, 229, 226, .95); border-radius: 20px; background: var(--card); box-shadow: 0 22px 65px rgba(117, 83, 87, .08), 0 2px 6px rgba(117, 83, 87, .03); }
 .visitor-card { min-height: 386px; padding: 27px; }
 .card-top { display: flex; align-items: center; gap: 12px; padding-bottom: 23px; border-bottom: 1px solid var(--line); }
-.avatar { flex: 0 0 auto; display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid #f5d9d8; border-radius: 50%; background: linear-gradient(145deg, #fff2ec, #f8dfe1); color: var(--rose-dark); font-family: "Playfair Display", Georgia, serif; font-size: 20px; }
+.avatar { flex: 0 0 auto; display: grid; width: 42px; height: 42px; place-items: center; overflow: hidden; border: 1px solid #f5d9d8; border-radius: 50%; background: linear-gradient(145deg, #fff2ec, #f8dfe1); color: var(--rose-dark); font-family: "Playfair Display", Georgia, serif; font-size: 20px; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
 .card-kicker { margin: 0 0 4px; font-size: 9px; letter-spacing: .14em; }
 .card h2 { margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: 21px; font-weight: 600; }
 .status-pill { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; padding: 7px 10px; border-radius: 30px; background: #f2f8f3; color: #5d8b6c; font-size: 10px; font-weight: 700; }
@@ -78,7 +78,7 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
 .queue-state h3 { margin: 0 0 6px; font-family: "Playfair Display", Georgia, serif; font-size: 20px; text-align: center; }
 .queue-state p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; text-align: center; }
 .queue-state strong { color: var(--rose-dark); }
-.conversation { display: flex; flex-direction: column; gap: 9px; height: 220px; overflow-y: auto; padding: 14px 0; }
+.conversation { display: flex; flex-direction: column; gap: 9px; height: 220px; overflow-y: auto; padding: 14px; border-radius: 12px; background: linear-gradient(rgba(255, 255, 255, .54), rgba(255, 255, 255, .62)), url("/chat-background.jpeg") center / cover; }
 .bubble { max-width: 83%; padding: 10px 12px; border-radius: 13px; color: #594f53; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
 .bubble.visitor { align-self: flex-end; border-bottom-right-radius: 4px; background: #f9e9e9; }
 .bubble.owner { align-self: flex-start; border-bottom-left-radius: 4px; background: #f6f2ef; }
