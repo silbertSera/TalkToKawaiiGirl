@@ -131,8 +131,13 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
 .room-button-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 700; }
 .room-status-pill { flex: 0 0 auto; color: #947a7e; font-size: 10px; }
 .rooms-empty-state { padding: 30px 12px; color: #a09396; font-size: 11px; line-height: 1.6; text-align: center; }
-.footer { display: flex; justify-content: center; align-items: center; gap: 7px; padding: 18px 0 24px; color: #aa9b9e; font-size: 10px; }
-.footer span:last-child { color: var(--rose); }
+.footer { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 13px; padding: 18px 0 24px; color: #aa9b9e; font-size: 10px; }
+.footer-love { display: flex; justify-content: center; align-items: center; gap: 7px; }
+.footer-love span:last-child { color: var(--rose); }
+.discord-link { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 9px; padding: 0 17px; border: 1px solid rgba(216, 118, 129, .23); border-radius: 24px; background: rgba(255, 255, 255, .76); box-shadow: 0 5px 16px rgba(117, 83, 87, .06); color: #805e66; font-size: 11px; font-weight: 700; text-decoration: none; transition: border-color .16s, color .16s, transform .16s, box-shadow .16s; }
+.discord-link:hover { transform: translateY(-1px); border-color: rgba(216, 118, 129, .55); box-shadow: 0 7px 19px rgba(117, 83, 87, .1); color: var(--rose-dark); }
+.discord-mark { color: var(--rose); font-size: 13px; }
+.discord-arrow { color: #a38e91; font-size: 13px; }
 
 @media (max-width: 1000px) {
   .shell { padding: 0 25px; }
@@ -159,6 +164,8 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
   .heart-reaction { flex-basis: 40px; min-width: 40px; min-height: 40px; font-size: 19px; }
   .message-row .bubble { max-width: calc(100% - 48px); }
   .message-row.with-avatar .bubble { max-width: calc(100% - 86px); }
+  .footer { padding-bottom: 20px; }
+  .discord-link { min-height: 44px; padding: 0 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
