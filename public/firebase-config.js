@@ -6,4 +6,4 @@ export const firebaseConfig = {
   appId: "1:961050809817:web:d6994d77e4288763dcb5c8",
 };
 
-export const OWNER_UID = "REPLACE_WITH_OWNER_UID";
+export const OWNER_UID = "TEqSUfbubEbztuYPoBhknXq9bf83";

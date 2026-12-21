@@ -9,8 +9,7 @@ The project ID is `kawaiigirl-f31ec`. In the Firebase Console:
 1. Add a Web app to the project. Copy its Firebase config into `public/firebase-config.js` (`apiKey`, `authDomain`, `databaseURL`, `projectId`, and `appId`).
 2. Create a Realtime Database.
 3. In Authentication, enable **Anonymous** and **Google** sign-in.
-4. Deploy once and open the site’s `/admin` page. Sign in with Google. The page will show your Firebase UID because the owner has not been configured yet.
-5. Replace every `REPLACE_WITH_OWNER_UID` in `public/firebase-config.js` and `database.rules.json` with that UID. Deploy again.
+4. Configure the site owner's Firebase UID in `public/firebase-config.js` and `database.rules.json`.
 
 Firebase Web app config is intended for browser use; the Realtime Database rules protect the data. Never make the database publicly readable or writable.
 
