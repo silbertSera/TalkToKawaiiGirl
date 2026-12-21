@@ -5,7 +5,7 @@
     "queue": {
       ".read": "auth != null",
       "$uid": {
-        ".write": "auth != null && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || (auth.uid == $uid && !data.exists() && newData.hasChildren(['joinedAt']) && newData.numChildren() == 1 && newData.child('joinedAt').val() == now))",
+        ".write": "auth != null && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || (auth.uid == $uid && !data.exists() && newData.hasChildren(['joinedAt']) && newData.numChildren() == 1))",
         ".validate": "newData.hasChildren(['joinedAt']) && newData.numChildren() == 1 && newData.child('joinedAt').isNumber()"
       }
     },
