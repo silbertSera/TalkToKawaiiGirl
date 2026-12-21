@@ -5,8 +5,17 @@
     "queue": {
       ".read": "auth != null",
       "$uid": {
-        ".write": "auth != null && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || (auth.uid == $uid && !data.exists() && newData.hasChildren(['joinedAt', 'status']) && newData.numChildren() == 2 && newData.child('status').val() == 'waiting'))",
-        ".validate": "newData.hasChildren(['joinedAt', 'status']) && newData.numChildren() == 2 && newData.child('joinedAt').isNumber() && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'active')"
+        ".write": "auth != null && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || (auth.uid == $uid && !data.exists() && newData.hasChildren(['joinedAt', 'status']) && newData.child('status').val() == 'waiting'))",
+        ".validate": "newData.hasChildren(['joinedAt', 'status']) && newData.child('joinedAt').isNumber() && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'active')",
+        "joinedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "status": {
+          ".validate": "newData.val() == 'waiting' || newData.val() == 'active'"
+        },
+        "$other": {
+          ".validate": "false"
+        }
       }
     },
     "profiles": {
@@ -14,7 +23,16 @@
       "$uid": {
         ".read": "auth != null && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || auth.uid == $uid)",
         ".write": "auth != null && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || (auth.uid == $uid && data.child('status').val() != 'active' && !root.child('queue').child(auth.uid).exists()))",
-        ".validate": "newData.hasChildren(['name', 'status']) && newData.numChildren() == 2 && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 40 && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'active' || newData.child('status').val() == 'ended') && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || newData.child('status').val() == 'waiting')"
+        ".validate": "newData.hasChildren(['name', 'status']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 40 && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'active' || newData.child('status').val() == 'ended') && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || newData.child('status').val() == 'waiting')",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+        },
+        "status": {
+          ".validate": "newData.val() == 'waiting' || newData.val() == 'active' || newData.val() == 'ended'"
+        },
+        "$other": {
+          ".validate": "false"
+        }
       }
     },
     "chats": {
@@ -24,7 +42,19 @@
           ".write": "auth != null && auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' && !newData.exists()",
           "$messageId": {
             ".write": "auth != null && !data.exists() && root.child('profiles').child($uid).child('status').val() == 'active' && ((auth.uid == $uid && newData.child('from').val() == 'visitor') || (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' && newData.child('from').val() == 'owner'))",
-            ".validate": "newData.hasChildren(['from', 'text', 'sentAt']) && newData.numChildren() == 3 && (newData.child('from').val() == 'visitor' || newData.child('from').val() == 'owner') && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 1000 && newData.child('sentAt').isNumber()"
+            ".validate": "newData.hasChildren(['from', 'text', 'sentAt']) && (newData.child('from').val() == 'visitor' || newData.child('from').val() == 'owner') && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 1000 && newData.child('sentAt').isNumber()",
+            "from": {
+              ".validate": "newData.val() == 'visitor' || newData.val() == 'owner'"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000"
+            },
+            "sentAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": "false"
+            }
           }
         }
       }
