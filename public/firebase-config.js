@@ -1,9 +1,9 @@
 export const firebaseConfig = {
-  apiKey: "REPLACE_WITH_WEB_API_KEY",
+  apiKey: "AIzaSyBF4JLyl4n2RzwSi6xqIytkStkVpDkLNgY",
   authDomain: "kawaiigirl-f31ec.firebaseapp.com",
-  databaseURL: "REPLACE_WITH_REALTIME_DATABASE_URL",
+  databaseURL: "https://kawaiigirl-f31ec-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "kawaiigirl-f31ec",
-  appId: "REPLACE_WITH_WEB_APP_ID",
+  appId: "1:961050809817:web:d6994d77e4288763dcb5c8",
 };
 
 export const OWNER_UID = "REPLACE_WITH_OWNER_UID";
