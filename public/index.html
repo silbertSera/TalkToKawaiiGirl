@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff9f5">
+    <meta name="description" content="A cozy little place to chat with a real person. Join the line and talk one-on-one.">
+    <title>Talk to Kawaii Girl</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Talk to Kawaii Girl home">
+          <span class="brand-mark" aria-hidden="true">♡</span>
+          <span>little heart chat</span>
+        </a>
+        <a class="owner-link" href="/admin">Owner sign in <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <section id="visitor-view" class="layout" aria-live="polite">
+        <div class="intro">
+          <p class="eyebrow"><span class="live-dot"></span> A real person is on the other side</p>
+          <h1>A little chat,<br><em>just between us.</em></h1>
+          <p class="intro-copy">No bots here. Join the line and when it’s your turn, you’ll have a one-on-one chat with me.</p>
+          <div class="trust-note"><span aria-hidden="true">✦</span> One conversation at a time, so everyone gets my full attention.</div>
+          <div class="decoration decoration-one" aria-hidden="true">♡</div>
+          <div class="decoration decoration-two" aria-hidden="true">✿</div>
+        </div>
+
+        <div class="card visitor-card">
+          <div class="card-top">
+            <div class="avatar" aria-hidden="true">K</div>
+            <div>
+              <p class="card-kicker">YOUR HUMAN CHAT</p>
+              <h2 id="visitor-heading">Come say hello</h2>
+            </div>
+            <span class="status-pill"><span class="live-dot"></span> Human</span>
+          </div>
+
+          <div id="join-panel">
+            <p class="card-copy">Leave your name to take a place in line. I’ll let you know when I’m ready to chat.</p>
+            <form id="join-form">
+              <label for="visitor-name">What should I call you?</label>
+              <input id="visitor-name" name="name" maxlength="40" autocomplete="nickname" placeholder="Your name" required>
+              <button class="button button-primary" type="submit">Join the line <span aria-hidden="true">→</span></button>
+            </form>
+            <p class="fine-print"><span aria-hidden="true">♡</span> Your chat is private between us. Please don’t share sensitive information.</p>
+          </div>
+
+          <div id="queue-panel" class="hidden">
+            <div id="queue-state" class="queue-state"></div>
+            <div id="conversation" class="conversation hidden" role="log" aria-live="polite"></div>
+            <form id="message-form" class="message-form hidden">
+              <label class="sr-only" for="visitor-message">Your message</label>
+              <input id="visitor-message" name="text" maxlength="1000" placeholder="Write a message…" autocomplete="off" required>
+              <button class="button button-send" aria-label="Send message" type="submit">↑</button>
+            </form>
+          </div>
+          <p id="visitor-error" class="error-message hidden" role="alert"></p>
+        </div>
+      </section>
+
+      <section id="owner-view" class="owner-layout hidden">
+        <div class="owner-heading">
+          <div>
+            <p class="eyebrow"><span class="live-dot"></span> YOUR PRIVATE INBOX</p>
+            <h1>Hey, <em>you’re up.</em></h1>
+            <p class="intro-copy">Pick up the next chat when you’re ready. You can only have one active conversation at a time.</p>
+          </div>
+          <button id="logout-button" class="button button-quiet hidden" type="button">Sign out</button>
+        </div>
+        <div id="login-card" class="card login-card">
+          <div class="avatar" aria-hidden="true">K</div>
+          <h2>Welcome back</h2>
+          <p class="card-copy">Sign in to see the line and chat with visitors.</p>
+          <form id="login-form">
+            <label for="owner-password">Owner password</label>
+            <input id="owner-password" name="password" type="password" autocomplete="current-password" required>
+            <button class="button button-primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
+          </form>
+          <p id="login-error" class="error-message hidden" role="alert"></p>
+        </div>
+
+        <div id="owner-dashboard" class="owner-grid hidden">
+          <section class="card active-card">
+            <div class="section-title">
+              <div><p class="card-kicker">ONE-ON-ONE</p><h2>In conversation</h2></div>
+              <span id="active-badge" class="count-badge">No active chat</span>
+            </div>
+            <div id="active-empty" class="empty-state"><span aria-hidden="true">☕</span><p>No chat in progress.<br>Take a breath, then say hello to the next person.</p></div>
+            <div id="active-chat" class="hidden">
+              <div class="active-person"><div class="avatar avatar-small">♡</div><div><strong id="active-name"></strong><span>Just you and them</span></div></div>
+              <div id="owner-conversation" class="conversation owner-conversation" role="log" aria-live="polite"></div>
+              <form id="owner-message-form" class="message-form">
+                <label class="sr-only" for="owner-message">Your message</label>
+                <input id="owner-message" name="text" maxlength="1000" placeholder="Write a reply…" autocomplete="off" required>
+                <button class="button button-send" aria-label="Send reply" type="submit">↑</button>
+              </form>
+              <button id="end-chat-button" class="button button-quiet end-button" type="button">End this conversation</button>
+            </div>
+          </section>
+          <aside class="card queue-card">
+            <div class="section-title">
+              <div><p class="card-kicker">THE LINE</p><h2>Waiting with you</h2></div>
+              <span id="queue-count" class="count-badge">0</span>
+            </div>
+            <p class="queue-hint">Only you can start a chat. Visitors can’t message anyone else.</p>
+            <ol id="owner-queue" class="owner-queue"></ol>
+            <div id="queue-empty" class="queue-empty">It’s quiet for now. Your next visitor will appear here.</div>
+            <button id="next-button" class="button button-primary" type="button">Start next chat <span aria-hidden="true">→</span></button>
+            <p id="owner-error" class="error-message hidden" role="alert"></p>
+          </aside>
+        </div>
+      </section>
+
+      <footer class="footer"><span>Made for real conversations</span><span aria-hidden="true">♡</span></footer>
+    </main>
+  </body>
+</html>

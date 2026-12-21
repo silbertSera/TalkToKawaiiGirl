@@ -1,0 +1,12 @@
+{
+  "name": "talk-to-kawaii-girl",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A one-on-one human chat with a visitor queue.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
