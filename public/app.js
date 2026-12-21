@@ -4,7 +4,7 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   signInAnonymously,
-  signInWithRedirect,
+  signInWithPopup,
   signOut,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
@@ -341,7 +341,7 @@ if (ownerMode) {
     const button = $("#google-login-button");
     button.disabled = true;
     try {
-      await signInWithRedirect(auth, new GoogleAuthProvider());
+      await signInWithPopup(auth, new GoogleAuthProvider());
     } catch (error) {
       showError($("#login-error"), error);
       button.disabled = false;
