@@ -53,7 +53,7 @@ h1 em { color: var(--rose); font-weight: 600; }
 .visitor-card { min-height: 386px; padding: 27px; }
 .card-top { display: flex; align-items: center; gap: 12px; padding-bottom: 23px; border-bottom: 1px solid var(--line); }
 .avatar { flex: 0 0 auto; display: grid; width: 42px; height: 42px; place-items: center; overflow: hidden; border: 1px solid #f5d9d8; border-radius: 50%; background-color: #fae9e9; color: var(--rose-dark); font-family: "Playfair Display", Georgia, serif; font-size: 20px; }
-.owner-avatar { background: #fae9e9; }
+.owner-avatar { background: #fae9e9 url("/owner-avatar.jpg") center 32% / cover no-repeat; }
 .card-kicker { margin: 0 0 4px; font-size: 9px; letter-spacing: .14em; }
 .card h2 { margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: 21px; font-weight: 600; }
 .status-pill { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; padding: 7px 10px; border-radius: 30px; background: #f2f8f3; color: #5d8b6c; font-size: 10px; font-weight: 700; }

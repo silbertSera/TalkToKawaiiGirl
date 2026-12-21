@@ -321,6 +321,7 @@ function setupFirebase() {
     const app = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = getDatabase(app);
+    if (ownerMode) $("#google-login-button").disabled = false;
     onAuthStateChanged(auth, (user) => {
       handleAuthState(user).catch((error) =>
         showError(ownerMode ? $("#login-error") : $("#visitor-error"), error));
@@ -336,6 +337,10 @@ if (ownerMode) {
 
   $("#google-login-button").addEventListener("click", async () => {
     hideError($("#login-error"));
+    if (!auth) {
+      showError($("#login-error"), new Error("Firebase is still connecting. Please reload and try again."));
+      return;
+    }
     try {
       await signInWithPopup(auth, new GoogleAuthProvider());
     } catch (error) {
