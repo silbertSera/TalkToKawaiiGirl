@@ -19,7 +19,9 @@ body {
   min-width: 320px;
   min-height: 100vh;
   color: var(--ink);
-  background: #fff9f5;
+  background:
+    linear-gradient(rgba(255, 249, 245, .86), rgba(255, 249, 245, .9)),
+    url("/chat-background.jpeg?v=1") center center / cover fixed;
 }
 
 button, input { font: inherit; }
@@ -138,9 +140,9 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
 .footer { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 13px; padding: 18px 0 24px; color: #aa9b9e; font-size: 10px; }
 .footer-love { display: flex; justify-content: center; align-items: center; gap: 7px; }
 .footer-love span:last-child { color: var(--rose); }
-.discord-link { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 9px; padding: 0 17px; border: 1px solid rgba(216, 118, 129, .23); border-radius: 24px; background: rgba(255, 255, 255, .76); box-shadow: 0 5px 16px rgba(117, 83, 87, .06); color: #805e66; font-size: 11px; font-weight: 700; text-decoration: none; transition: border-color .16s, color .16s, transform .16s, box-shadow .16s; }
+.discord-link { display: inline-flex; min-height: 58px; align-items: center; justify-content: center; gap: 5px; padding: 0 15px 0 6px; border: 1px solid rgba(216, 118, 129, .3); border-radius: 30px; background: linear-gradient(110deg, rgba(255, 249, 248, .96), rgba(255, 255, 255, .92)); box-shadow: 0 7px 20px rgba(117, 83, 87, .1); color: #805e66; font-size: 11px; font-weight: 700; text-decoration: none; transition: border-color .16s, color .16s, transform .16s, box-shadow .16s; }
 .discord-link:hover { transform: translateY(-1px); border-color: rgba(216, 118, 129, .55); box-shadow: 0 7px 19px rgba(117, 83, 87, .1); color: var(--rose-dark); }
-.discord-mark { color: var(--rose); font-size: 13px; }
+.discord-blossoms { display: block; flex: 0 0 62px; width: 62px; height: 56px; object-fit: contain; }
 .discord-arrow { color: #a38e91; font-size: 13px; }
 
 @media (max-width: 1000px) {
@@ -149,6 +151,7 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
   .intro { padding-right: 28px; }
   .intro h1 { font-size: 52px; }
   .decoration-two { right: 7px; }
+  body { background-attachment: scroll; }
 }
 
 @media (max-width: 620px) {
@@ -171,7 +174,8 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
   .message-row .bubble { max-width: calc(100% - 48px); }
   .message-row.with-avatar .bubble { max-width: calc(100% - 86px); }
   .footer { padding-bottom: 20px; }
-  .discord-link { min-height: 44px; padding: 0 20px; }
+  .discord-link { min-height: 54px; padding: 0 12px 0 4px; }
+  .discord-blossoms { flex-basis: 56px; width: 56px; height: 51px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
