@@ -29,11 +29,17 @@ let db;
 let visitorUnsubscribers = [];
 let ownerUnsubscribers = [];
 let visitorMessageUnsubscribe;
+let visitorReactionUnsubscribe;
 let ownerMessageUnsubscribe;
+let ownerReactionUnsubscribe;
 let ownerMessageUid = null;
 let visitorUser;
 let visitorProfile = null;
+let visitorMessages = [];
+let visitorReactions = {};
 let ownerProfiles = {};
+let ownerMessages = [];
+let ownerReactions = {};
 let selectedUid = null;
 
 function showError(element, error) {
@@ -63,14 +69,14 @@ function messagesForDisplay(snapshot) {
     .sort((a, b) => (a.sentAt || 0) - (b.sentAt || 0) || a.id.localeCompare(b.id));
 }
 
-function addMessages(container, messages) {
-  const signature = messages.map((message) => `${message.id}:${message.text}:${message.sentAt}`).join("|");
+function addMessages(container, messages, reactions, currentUid) {
+  const signature = JSON.stringify({ messages, reactions });
   if (container.dataset.signature === signature) return;
   container.replaceChildren();
   for (const message of messages) {
     const ownMessage = message.from === (ownerMode ? "owner" : "visitor");
     const row = document.createElement("div");
-    row.className = `message-row ${message.from}`;
+    row.className = `message-row ${message.from}${ownMessage ? " own-message" : ""}`;
     const bubble = document.createElement("div");
     bubble.className = `bubble ${message.from === "visitor" ? "visitor" : "owner"}`;
     const meta = document.createElement("span");
@@ -83,6 +89,22 @@ function addMessages(container, messages) {
     const text = document.createElement("span");
     text.textContent = message.text;
     bubble.append(meta, text);
+    const messageReactions = reactions[message.id] || {};
+    const heartCount = Object.values(messageReactions).filter((value) => value === true).length;
+    const hasHeart = messageReactions[currentUid] === true;
+    const reaction = document.createElement("button");
+    reaction.type = "button";
+    reaction.className = `heart-reaction${hasHeart ? " reacted" : ""}`;
+    reaction.dataset.reactionMessage = message.id;
+    reaction.setAttribute("aria-pressed", String(hasHeart));
+    reaction.setAttribute("aria-label", `${hasHeart ? "Remove" : "Add"} heart reaction${heartCount ? `, ${heartCount} total` : ""}`);
+    reaction.textContent = hasHeart ? "♥" : "♡";
+    if (heartCount > 0) {
+      const count = document.createElement("span");
+      count.className = "heart-count";
+      count.textContent = String(heartCount);
+      reaction.append(count);
+    }
     if (!ownMessage) {
       const avatar = document.createElement("span");
       avatar.className = `message-avatar${message.from === "owner" ? " owner-avatar" : ""}`;
@@ -97,11 +119,46 @@ function addMessages(container, messages) {
       }
       row.append(avatar);
     }
-    row.append(bubble);
+    row.append(bubble, reaction);
     container.append(row);
   }
   container.dataset.signature = signature;
   container.scrollTop = container.scrollHeight;
+}
+
+function renderVisitorMessages() {
+  addMessages($("#conversation"), visitorMessages, visitorReactions, visitorUser?.uid);
+}
+
+function renderOwnerMessages() {
+  addMessages($("#owner-conversation"), ownerMessages, ownerReactions, auth?.currentUser?.uid);
+}
+
+async function toggleHeartReaction(event, ownerView) {
+  const button = event.target.closest("[data-reaction-message]");
+  if (!button) return;
+  const roomUid = ownerView ? ownerMessageUid : visitorUser?.uid;
+  const currentUser = auth?.currentUser;
+  const roomActive = ownerView
+    ? ownerProfiles[roomUid]?.status === "active"
+    : visitorProfile?.status === "active";
+  if (!roomUid || !currentUser || !roomActive) return;
+
+  const reactions = ownerView ? ownerReactions : visitorReactions;
+  const messageId = button.dataset.reactionMessage;
+  const hasHeart = reactions[messageId]?.[currentUser.uid] === true;
+  button.disabled = true;
+  hideError(ownerView ? $("#owner-error") : $("#visitor-error"));
+  try {
+    await set(
+      ref(db, `chats/${roomUid}/reactions/${messageId}/${currentUser.uid}`),
+      hasHeart ? null : true,
+    );
+  } catch (error) {
+    showError(ownerView ? $("#owner-error") : $("#visitor-error"), error);
+  } finally {
+    if (button.isConnected) button.disabled = false;
+  }
 }
 
 function showVisitorState() {
@@ -151,12 +208,29 @@ function syncVisitorMessages() {
   if (active && !visitorMessageUnsubscribe) {
     visitorMessageUnsubscribe = onValue(
       ref(db, `chats/${visitorUser.uid}/messages`),
-      (snapshot) => addMessages($("#conversation"), messagesForDisplay(snapshot)),
+      (snapshot) => {
+        visitorMessages = messagesForDisplay(snapshot);
+        renderVisitorMessages();
+      },
       (error) => showError($("#visitor-error"), error),
     );
-  } else if (!active && visitorMessageUnsubscribe) {
-    visitorMessageUnsubscribe();
+  }
+  if (active && !visitorReactionUnsubscribe) {
+    visitorReactionUnsubscribe = onValue(
+      ref(db, `chats/${visitorUser.uid}/reactions`),
+      (snapshot) => {
+        visitorReactions = snapshot.val() || {};
+        renderVisitorMessages();
+      },
+      (error) => showError($("#visitor-error"), error),
+    );
+  } else if (!active && (visitorMessageUnsubscribe || visitorReactionUnsubscribe)) {
+    visitorMessageUnsubscribe?.();
+    visitorReactionUnsubscribe?.();
     visitorMessageUnsubscribe = null;
+    visitorReactionUnsubscribe = null;
+    visitorMessages = [];
+    visitorReactions = {};
     $("#conversation").replaceChildren();
     $("#conversation").dataset.signature = "";
   }
@@ -164,10 +238,16 @@ function syncVisitorMessages() {
 
 function listenToVisitor(user) {
   cleanup(visitorUnsubscribers);
-  if (visitorMessageUnsubscribe) visitorMessageUnsubscribe();
+  visitorMessageUnsubscribe?.();
+  visitorReactionUnsubscribe?.();
   visitorMessageUnsubscribe = null;
+  visitorReactionUnsubscribe = null;
   visitorUser = user;
   visitorProfile = null;
+  visitorMessages = [];
+  visitorReactions = {};
+  $("#conversation").replaceChildren();
+  $("#conversation").dataset.signature = "";
   visitorUnsubscribers.push(onValue(
     ref(db, `profiles/${user.uid}`),
     (snapshot) => {
@@ -229,15 +309,30 @@ function syncOwnerMessages() {
   );
   const uid = canRead ? selectedUid : null;
   if (uid === ownerMessageUid) return;
-  if (ownerMessageUnsubscribe) ownerMessageUnsubscribe();
+  ownerMessageUnsubscribe?.();
+  ownerReactionUnsubscribe?.();
   ownerMessageUnsubscribe = null;
+  ownerReactionUnsubscribe = null;
   ownerMessageUid = uid;
+  ownerMessages = [];
+  ownerReactions = {};
   $("#owner-conversation").replaceChildren();
   $("#owner-conversation").dataset.signature = "";
   if (uid) {
     ownerMessageUnsubscribe = onValue(
       ref(db, `chats/${uid}/messages`),
-      (snapshot) => addMessages($("#owner-conversation"), messagesForDisplay(snapshot)),
+      (snapshot) => {
+        ownerMessages = messagesForDisplay(snapshot);
+        renderOwnerMessages();
+      },
+      (error) => showError($("#owner-error"), error),
+    );
+    ownerReactionUnsubscribe = onValue(
+      ref(db, `chats/${uid}/reactions`),
+      (snapshot) => {
+        ownerReactions = snapshot.val() || {};
+        renderOwnerMessages();
+      },
       (error) => showError($("#owner-error"), error),
     );
   }
@@ -274,8 +369,12 @@ async function handleAuthState(user) {
 
     cleanup(ownerUnsubscribers);
     if (ownerMessageUnsubscribe) ownerMessageUnsubscribe();
+    if (ownerReactionUnsubscribe) ownerReactionUnsubscribe();
     ownerMessageUnsubscribe = null;
+    ownerReactionUnsubscribe = null;
     ownerMessageUid = null;
+    ownerMessages = [];
+    ownerReactions = {};
     showLogin();
     if (user && !user.isAnonymous) {
       await signOut(auth);
@@ -363,6 +462,10 @@ if (ownerMode) {
     }
   });
 
+  $("#owner-conversation").addEventListener("click", (event) => {
+    toggleHeartReaction(event, true);
+  });
+
   $("#owner-message-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!selectedUid || ownerProfiles[selectedUid]?.status !== "active") return;
@@ -413,6 +516,10 @@ if (ownerMode) {
     }
   });
 } else {
+  $("#conversation").addEventListener("click", (event) => {
+    toggleHeartReaction(event, false);
+  });
+
   $("#join-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     hideError($("#visitor-error"));

@@ -40,6 +40,15 @@
               ".validate": "false"
             }
           }
+        },
+        "reactions": {
+          ".read": "auth != null && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || auth.uid == $uid)",
+          "$messageId": {
+            "$reactorUid": {
+              ".write": "auth != null && auth.uid == $reactorUid && (auth.uid == 'TEqSUfbubEbztuYPoBhknXq9bf83' || auth.uid == $uid) && root.child('chats').child($uid).child('messages').child($messageId).exists() && root.child('profiles').child($uid).child('status').val() == 'active'",
+              ".validate": "newData.val() == true"
+            }
+          }
         }
       }
     }

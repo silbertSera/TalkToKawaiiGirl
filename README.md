@@ -1,6 +1,6 @@
 # Talk to Kawaii Girl
 
-A human chat site where each visitor can open a private room. The owner taps any visitor name to start or reopen that person's room and can switch between rooms; there is no numbered line or turn order. Firebase Hosting serves the site, Firebase Authentication signs visitors in anonymously and the owner in with Google, and Realtime Database stores room profiles and messages. Database rules restrict each room to its visitor and the owner; there are no Cloud Functions.
+A human chat site where each visitor can open a private room. The owner taps any visitor name to start or reopen that person's room and can switch between rooms; there is no numbered line or turn order. Both participants can add or remove a heart reaction on messages. Firebase Hosting serves the site, Firebase Authentication signs visitors in anonymously and the owner in with Google, and Realtime Database stores room profiles, messages, and reactions. Database rules restrict each room to its visitor and the owner; there are no Cloud Functions.
 
 ## Set up the Firebase project
 
