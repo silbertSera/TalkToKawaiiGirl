@@ -89,7 +89,7 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
 .message-avatar { flex: 0 0 27px; width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid #e8dfec; border-radius: 50%; background: #f8eff8; color: var(--rose-dark); font-size: 12px; }
 .message-avatar.owner-avatar { background-color: #fae9e9; }
 .message-avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 32%; }
-.bubble { max-width: calc(100% - 44px); padding: 10px 12px; border-radius: 14px; color: #594f53; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; box-shadow: 0 2px 6px rgba(80, 95, 110, .06); }
+.bubble { min-width: 0; max-width: calc(100% - 44px); padding: 10px 12px; border-radius: 14px; color: #594f53; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; box-shadow: 0 2px 6px rgba(80, 95, 110, .06); }
 .message-row.with-avatar .bubble { max-width: calc(100% - 78px); }
 .bubble.visitor { border-bottom-right-radius: 4px; background: #e8f5fb; }
 .bubble.owner { border-bottom-left-radius: 4px; background: #fff0ec; }
@@ -107,7 +107,7 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
 .image-preview { position: relative; width: 92px; margin-top: 8px; }
 .image-preview img { display: block; width: 92px; height: 92px; border: 2px solid white; border-radius: 10px; object-fit: cover; box-shadow: 0 3px 10px rgba(117, 83, 87, .12); }
 .remove-image { position: absolute; top: -7px; right: -7px; display: grid; width: 24px; height: 24px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #9a7077; box-shadow: 0 2px 7px rgba(117, 83, 87, .18); font-size: 13px; }
-.message-image { display: block; max-width: 220px; max-height: 220px; border-radius: 9px; object-fit: cover; cursor: zoom-in; }
+.message-image { display: block; width: auto; max-width: min(100%, 220px); max-height: 220px; border-radius: 9px; object-fit: contain; cursor: zoom-in; }
 .bubble-text { display: block; }
 .bubble-text:not(:empty) + .message-image { margin-top: 7px; }
 .bubble .message-image { margin-top: 0; }
@@ -192,6 +192,10 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
   .heart-reaction { flex-basis: 40px; min-width: 40px; min-height: 40px; font-size: 19px; }
   .message-row .bubble { max-width: calc(100% - 48px); }
   .message-row.with-avatar .bubble { max-width: calc(100% - 86px); }
+  .message-image { max-width: min(100%, 180px); max-height: 160px; }
+  .message-form { display: grid; grid-template-columns: minmax(0, 1fr) 42px 42px; gap: 7px; }
+  .message-form input[name="text"] { width: 100%; min-width: 0; }
+  .image-button, .button-send { flex: initial; width: 42px; height: 44px; min-height: 44px; }
   .footer { padding-bottom: 20px; }
   .discord-link { min-height: 72px; gap: 10px; padding: 7px 10px 7px 7px; }
   .discord-art { flex-basis: 52px; width: 52px; height: 52px; border-radius: 15px; }
