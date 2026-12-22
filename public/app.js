@@ -270,13 +270,13 @@ function toggleChatZoom(cardSelector, buttonSelector) {
   document.querySelectorAll(".chat-expand-button").forEach((item) => {
     item.setAttribute("aria-expanded", "false");
     item.setAttribute("aria-label", "Enlarge chat");
-    item.textContent = "⤢";
+    item.classList.remove("is-expanded");
   });
   card.classList.toggle("chat-expanded", expanded);
   document.body.classList.toggle("chat-zoomed", expanded);
   button.setAttribute("aria-expanded", String(expanded));
   button.setAttribute("aria-label", expanded ? "Shrink chat" : "Enlarge chat");
-  button.textContent = expanded ? "⤡" : "⤢";
+  button.classList.toggle("is-expanded", expanded);
 }
 
 async function toggleHeartReaction(event, ownerView) {
@@ -317,17 +317,6 @@ $("#music-toggle").addEventListener("click", async () => {
     }
   } else {
     audio.pause();
-  }
-});
-
-$("#music-replay").addEventListener("click", async () => {
-  const audio = $("#background-music");
-  hideError($("#music-error"));
-  try {
-    audio.currentTime = 0;
-    await audio.play();
-  } catch (error) {
-    showError($("#music-error"), new Error("Could not replay the song. Please try again."));
   }
 });
 

@@ -54,7 +54,12 @@
           <div id="room-panel" class="hidden">
             <div id="room-state" class="room-state"></div>
             <div class="conversation-tools">
-              <button id="visitor-expand-chat" class="chat-expand-button" type="button" aria-expanded="false" aria-label="Enlarge chat">⤢</button>
+              <button id="visitor-expand-chat" class="chat-expand-button" type="button" aria-expanded="false" aria-label="Enlarge chat">
+                <svg class="expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path class="expand-path" d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/>
+                  <path class="shrink-path" d="M8 3v5H3m13-5v5h5M3 16h5v5m8 0v-5h5"/>
+                </svg>
+              </button>
             </div>
             <div id="conversation" class="conversation hidden" role="log" aria-live="polite"></div>
             <form id="message-form" class="message-form hidden">
@@ -97,7 +102,12 @@
             <div id="room-content" class="hidden">
               <div class="active-person"><div class="avatar avatar-small owner-avatar" aria-hidden="true"><img src="/owner-avatar.jpg?v=2" alt=""></div><div><strong id="room-name"></strong><span id="room-status"></span></div></div>
               <div class="conversation-tools">
-                <button id="owner-expand-chat" class="chat-expand-button" type="button" aria-expanded="false" aria-label="Enlarge chat">⤢</button>
+                <button id="owner-expand-chat" class="chat-expand-button" type="button" aria-expanded="false" aria-label="Enlarge chat">
+                  <svg class="expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path class="expand-path" d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/>
+                    <path class="shrink-path" d="M8 3v5H3m13-5v5h5M3 16h5v5m8 0v-5h5"/>
+                  </svg>
+                </button>
               </div>
               <div id="owner-conversation" class="conversation owner-conversation" role="log" aria-live="polite"></div>
               <form id="owner-message-form" class="message-form">
@@ -133,7 +143,6 @@
             <span>Music by Static-P · Amree</span>
           </div>
           <div class="music-controls">
-            <button id="music-replay" class="music-control" type="button" aria-label="Replay song">↺</button>
             <button id="music-loop" class="music-control is-active" type="button" aria-label="Turn song looping off" aria-pressed="true">↻</button>
           </div>
           <audio id="background-music" loop preload="none">
