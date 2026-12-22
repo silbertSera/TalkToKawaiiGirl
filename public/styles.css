@@ -131,6 +131,10 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
 .owner-heading .intro-copy { margin-bottom: 0; font-size: 13px; }
 .button-quiet { padding: 0 15px; border: 1px solid var(--line); color: #85777d; background: white; }
 .button-quiet:hover:not(:disabled) { background: #fbf5f3; }
+.logout-button { position: relative; min-width: 108px; overflow: hidden; padding-right: 36px; border-color: rgba(216, 118, 129, .26); background: linear-gradient(110deg, #fff, #fff8f6); }
+.logout-label { position: relative; z-index: 1; }
+.logout-flower { position: absolute; top: -17px; right: -17px; width: 68px; height: 68px; object-fit: contain; opacity: .46; pointer-events: none; }
+.logout-button:hover:not(:disabled) { border-color: rgba(216, 118, 129, .45); background: #fff5f3; }
 .login-card { width: min(100%, 390px); margin: 20px auto 0; padding: 29px; text-align: center; }
 .login-card .avatar { margin: 0 auto 13px; }
 .login-card h2 { margin-bottom: 8px; font-family: "Playfair Display", Georgia, serif; }
@@ -168,8 +172,8 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
 .music-details strong { overflow: hidden; color: #634b53; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .music-details span { color: #a08c91; font-size: 10px; }
 .music-controls { display: flex; flex: 0 0 auto; align-items: center; }
-.music-control { display: grid; width: 30px; height: 30px; place-items: center; padding: 0; border: 1px solid transparent; border-radius: 50%; background: transparent; color: #aa9398; font-size: 18px; line-height: 1; }
-.music-control.is-active { border-color: rgba(125, 110, 115, .22); background: rgba(125, 110, 115, .1); color: #806b70; }
+.music-control { display: grid; width: 30px; height: 30px; place-items: center; padding: 0; border: 1px solid rgba(240, 229, 226, .9); border-radius: 50%; background: #fff; color: #aa9398; font-size: 18px; line-height: 1; }
+.music-control.is-active { border-color: #e4dfe0; background: #e9e6e7; color: #806b70; }
 .music-control:focus-visible, .music-toggle:focus-visible { outline: 2px solid rgba(148, 122, 126, .55); outline-offset: 2px; }
 .music-error { width: min(100%, 290px); margin: -5px 0 0; color: #b64d59; font-size: 10px; text-align: center; }
 .chat-zoomed { overflow: hidden; }
@@ -194,7 +198,6 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
 @media (hover: hover) and (pointer: fine) {
   .chat-expand-button:hover { border-color: #dc9299; background: #fff5f3; color: var(--rose-dark); }
   .music-toggle:hover { transform: scale(1.05); }
-  .music-control:hover { border-color: rgba(216, 118, 129, .18); background: #fff0f1; color: var(--rose-dark); }
 }
 
 @media (max-width: 1000px) {
