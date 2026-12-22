@@ -139,6 +139,26 @@
 
       <footer class="footer">
         <div class="footer-love"><span>LOVE IS IN THE AIR</span><span aria-hidden="true">♡</span></div>
+        <button id="slot-toggle" class="slot-toggle" type="button" aria-expanded="false" aria-controls="slot-machine">
+          <span aria-hidden="true">✿</span> Slot Machine <span class="slot-toggle-hint">try your luck</span>
+        </button>
+        <section id="slot-machine" class="slot-machine hidden" aria-labelledby="slot-title">
+          <div class="slot-heading">
+            <div>
+              <p class="slot-kicker">A LITTLE GAME OF CHANCE</p>
+              <h2 id="slot-title">Flower Power Slots</h2>
+            </div>
+            <button id="slot-close" class="slot-close" type="button" aria-label="Close slot machine">×</button>
+          </div>
+          <p class="slot-copy">Match all three portraits to win a surprise!</p>
+          <div class="slot-reels" aria-label="Slot machine result">
+            <div class="slot-reel"><img src="/favicon.jpg" alt="Kawaii portrait"></div>
+            <div class="slot-reel"><img src="/slot-symbol-flower.webp" alt="Flower portrait"></div>
+            <div class="slot-reel"><img src="/slot-symbol-blue.webp" alt="Blue portrait"></div>
+          </div>
+          <button id="slot-spin" class="slot-spin" type="button">Spin the reels <span aria-hidden="true">♡</span></button>
+          <p id="slot-result" class="slot-result" aria-live="polite">Good luck, sweetie!</p>
+        </section>
         <div class="music-player">
           <button id="music-toggle" class="music-toggle" type="button" aria-pressed="false" aria-label="Play background music">▶</button>
           <div class="music-details">

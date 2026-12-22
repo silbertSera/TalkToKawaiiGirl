@@ -166,6 +166,30 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
 .footer { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 13px; padding: 18px 0 24px; color: #aa9b9e; font-size: 10px; }
 .footer-love { display: flex; justify-content: center; align-items: center; gap: 7px; }
 .footer-love span:last-child { color: var(--rose); }
+.slot-toggle { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border: 1px solid rgba(216, 118, 129, .3); border-radius: 24px; background: linear-gradient(110deg, #fff, #fff4f3); box-shadow: 0 6px 17px rgba(117, 83, 87, .08); color: #805e66; font-size: 12px; font-weight: 700; }
+.slot-toggle > span:first-child { color: var(--rose); font-size: 16px; }
+.slot-toggle-hint { color: #a08c91; font-size: 10px; font-weight: 500; }
+.slot-toggle:hover { border-color: rgba(216, 118, 129, .55); background: #fff0ef; }
+.slot-machine { position: relative; isolation: isolate; width: min(100%, 360px); overflow: hidden; padding: 23px 20px 17px; border: 1px solid rgba(216, 118, 129, .32); border-radius: 24px; background: linear-gradient(145deg, rgba(255, 255, 255, .99), rgba(255, 246, 245, .98)); box-shadow: 0 16px 38px rgba(117, 83, 87, .13), inset 0 0 0 4px rgba(250, 233, 233, .5); text-align: center; }
+.slot-machine::before, .slot-machine::after { position: absolute; z-index: -1; width: 92px; height: 96px; background: url("/frame-flower-garland.png") top right / contain no-repeat; content: ""; pointer-events: none; }
+.slot-machine::before { top: -4px; right: -4px; opacity: .48; }
+.slot-machine::after { bottom: -5px; left: -5px; transform: rotate(180deg); opacity: .38; }
+.slot-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; text-align: left; }
+.slot-kicker { margin: 0 0 4px; color: var(--rose-dark); font-size: 8px; font-weight: 700; letter-spacing: .16em; }
+.slot-heading h2 { margin: 0; color: var(--ink); font-family: "Playfair Display", Georgia, serif; font-size: 21px; }
+.slot-close { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: rgba(255, 255, 255, .92); color: #947a7e; font-size: 20px; line-height: 1; }
+.slot-copy { margin: 11px 0 15px; color: #8d7e83; font-size: 11px; }
+.slot-reels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding: 11px; border: 1px solid rgba(232, 213, 210, .9); border-radius: 17px; background: linear-gradient(180deg, #fff7f5, #fff); box-shadow: inset 0 2px 9px rgba(117, 83, 87, .07); }
+.slot-reel { height: 112px; overflow: hidden; border: 2px solid white; border-radius: 12px; background: #fae9e9; box-shadow: 0 2px 8px rgba(117, 83, 87, .12); }
+.slot-reel img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.slot-reels.is-spinning .slot-reel img { animation: slot-shuffle .13s linear infinite alternate; filter: blur(1px); }
+.slot-spin { min-height: 42px; margin-top: 14px; padding: 0 22px; border: 0; border-radius: 24px; background: linear-gradient(120deg, #df8993, #bd5868); box-shadow: 0 6px 15px rgba(191, 91, 104, .22); color: white; font-size: 12px; font-weight: 700; }
+.slot-spin:hover:not(:disabled) { transform: translateY(-1px); background: var(--rose-dark); }
+.slot-spin:disabled { cursor: wait; opacity: .7; }
+.slot-spin span { margin-left: 5px; }
+.slot-result { min-height: 16px; margin: 10px 0 0; color: #a08c91; font-size: 10px; font-weight: 600; }
+.slot-result.is-win { color: var(--rose-dark); font-size: 12px; }
+@keyframes slot-shuffle { from { transform: translateY(-8px) scale(1.04); } to { transform: translateY(8px) scale(1.04); } }
 .music-player { display: flex; width: min(100%, 320px); min-height: 68px; align-items: center; gap: 10px; padding: 8px 10px 8px 9px; border: 1px solid rgba(216, 118, 129, .23); border-radius: 19px; background: linear-gradient(115deg, rgba(255, 247, 247, .97), rgba(255, 255, 255, .96)); box-shadow: 0 9px 24px rgba(117, 83, 87, .08); color: #805e66; }
 .music-toggle { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; padding: 0 0 0 2px; border: 0; border-radius: 50%; background: linear-gradient(145deg, #df8993, #bd5868); box-shadow: 0 5px 12px rgba(191, 91, 104, .22); color: white; font-size: 14px; }
 .music-player.is-playing .music-toggle { padding-left: 0; background: #fff0f1; box-shadow: inset 0 0 0 1px rgba(191, 91, 104, .2); color: var(--rose-dark); }
@@ -236,6 +260,9 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
   .image-button, .button-send { flex: initial; width: 42px; height: 44px; min-height: 44px; }
   .visitor-card.chat-expanded, .active-card.chat-expanded { inset: 7px auto auto 50%; width: calc(100vw - 14px); height: calc(100vh - 14px); height: calc(100dvh - 14px); padding: 15px; border-radius: 17px; }
   .footer { padding-bottom: 20px; }
+  .slot-machine { padding: 20px 16px 15px; }
+  .slot-reels { gap: 7px; padding: 9px; }
+  .slot-reel { height: 94px; }
   .discord-link { min-height: 72px; gap: 10px; padding: 7px 10px 7px 7px; }
   .discord-art { flex-basis: 52px; width: 52px; height: 52px; border-radius: 15px; }
   .discord-blossoms { width: 50px; height: 48px; }

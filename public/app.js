@@ -30,6 +30,13 @@ let auth;
 let db;
 let songLoopEnabled = true;
 let loopButtonResetTimer;
+const slotSymbols = [
+  { src: "/favicon.jpg", name: "Pink-eyed portrait" },
+  { src: "/slot-symbol-blue.webp", name: "Blue portrait" },
+  { src: "/slot-symbol-flower.webp", name: "Flower portrait" },
+  { src: "/slot-symbol-portrait.jpg", name: "Red-eyed portrait" },
+  { src: "/slot-symbol-gold.webp", name: "Golden portrait" },
+];
 let visitorSelectedImage = null;
 let ownerSelectedImage = null;
 let visitorUnsubscribers = [];
@@ -350,6 +357,54 @@ $("#music-loop").addEventListener("click", async () => {
       showError($("#music-error"), new Error("Could not play the song. Please try again."));
     }
   }
+});
+
+$("#slot-toggle").addEventListener("click", () => {
+  const machine = $("#slot-machine");
+  const open = machine.classList.contains("hidden");
+  machine.classList.toggle("hidden", !open);
+  $("#slot-toggle").setAttribute("aria-expanded", String(open));
+  if (open) machine.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+$("#slot-close").addEventListener("click", () => {
+  $("#slot-machine").classList.add("hidden");
+  $("#slot-toggle").setAttribute("aria-expanded", "false");
+  $("#slot-toggle").focus();
+});
+
+$("#slot-spin").addEventListener("click", () => {
+  const spinButton = $("#slot-spin");
+  const reels = $(".slot-reels");
+  const result = $("#slot-result");
+  if (spinButton.disabled) return;
+
+  spinButton.disabled = true;
+  reels.classList.add("is-spinning");
+  result.classList.remove("is-win");
+  result.textContent = "Spinning, sweetie…";
+
+  const winningIndices = Array.from({ length: 3 }, () =>
+    Math.floor(Math.random() * slotSymbols.length));
+  const isWin = winningIndices.every((index) => index === winningIndices[0]);
+
+  window.setTimeout(() => {
+    reels.querySelectorAll("img").forEach((image, index) => {
+      image.src = slotSymbols[winningIndices[index]].src;
+      image.alt = slotSymbols[winningIndices[index]].name;
+    });
+    reels.classList.remove("is-spinning");
+    spinButton.disabled = false;
+    if (isWin) {
+      result.textContent = "Jackpot! Your surprise is ready…";
+      result.classList.add("is-win");
+      window.setTimeout(() => {
+        window.location.assign("https://youtu.be/dQw4w9WgXcQ?si=QsG0sZuxYYzl9-bF");
+      }, 1200);
+    } else {
+      result.textContent = "So close! Give it another spin.";
+    }
+  }, 1100);
 });
 
 $("#background-music").addEventListener("ended", () => {
