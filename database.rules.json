@@ -37,9 +37,9 @@
               ".validate": "newData.isNumber()"
             },
             "image": {
-              ".validate": "newData.hasChildren(['data', 'name', 'type', 'size']) && newData.child('data').isString() && newData.child('data').val().length <= 400000 && newData.child('data').val().matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$') && newData.child('name').isString() && newData.child('name').val().length <= 255 && newData.child('type').val() == 'image/jpeg' && newData.child('size').isNumber() && newData.child('size').val() <= 256000",
+              ".validate": "newData.hasChildren(['data', 'name', 'type', 'size']) && newData.child('data').isString() && newData.child('data').val().length <= 400000 && newData.child('data').val().matches(/^data:image\\/jpeg;base64,[A-Za-z0-9+\\/=]+$/) && newData.child('name').isString() && newData.child('name').val().length <= 255 && newData.child('type').val() == 'image/jpeg' && newData.child('size').isNumber() && newData.child('size').val() <= 256000",
               "data": {
-                ".validate": "newData.isString() && newData.val().length <= 400000 && newData.val().matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')"
+                ".validate": "newData.isString() && newData.val().length <= 400000 && newData.val().matches(/^data:image\\/jpeg;base64,[A-Za-z0-9+\\/=]+$/)"
               },
               "name": {
                 ".validate": "newData.isString() && newData.val().length <= 255"
