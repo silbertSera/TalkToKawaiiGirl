@@ -16,24 +16,18 @@ import {
   set,
   update,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
-import {
-  deleteObject,
-  getDownloadURL,
-  getStorage,
-  ref as storageRef,
-  uploadBytes,
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
 import { firebaseConfig, OWNER_UID } from "/firebase-config.js";
 
 const $ = (selector) => document.querySelector(selector);
 const ownerMode = window.location.pathname === "/admin";
+const MAX_COMPRESSED_IMAGE_SIZE = 250 * 1024;
+const MAX_IMAGE_DATA_LENGTH = 400000;
 const configured = ["apiKey", "appId", "databaseURL", "projectId"].every((key) => {
   const value = firebaseConfig[key];
   return typeof value === "string" && value.length > 0 && !value.startsWith("REPLACE_");
 });
 let auth;
 let db;
-let storage;
 let visitorSelectedImage = null;
 let ownerSelectedImage = null;
 let visitorUnsubscribers = [];
@@ -72,19 +66,30 @@ function friendlyTime(value) {
   return new Date(value).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
+function clearSelectedImage(preview, onRemove) {
+  const image = preview.querySelector("img");
+  if (image?.src.startsWith("blob:")) URL.revokeObjectURL(image.src);
+  preview.replaceChildren();
+  preview.classList.add("hidden");
+  onRemove();
+}
+
 function selectChatImage(file, previewId, errorElement, onRemove) {
   if (!file) return null;
-  if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
-    showError(errorElement, new Error("Choose a JPG, PNG, WebP, or GIF image."));
+  const preview = document.querySelector(previewId);
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    clearSelectedImage(preview, onRemove);
+    showError(errorElement, new Error("Choose a JPG, PNG, or WebP image."));
     return null;
   }
   if (file.size > 5 * 1024 * 1024) {
-    showError(errorElement, new Error("Images must be 5 MB or smaller."));
+    clearSelectedImage(preview, onRemove);
+    showError(errorElement, new Error("Choose an image smaller than 5 MB."));
     return null;
   }
 
   hideError(errorElement);
-  const preview = document.querySelector(previewId);
+  clearSelectedImage(preview, onRemove);
   preview.replaceChildren();
   const image = document.createElement("img");
   const url = URL.createObjectURL(file);
@@ -96,41 +101,80 @@ function selectChatImage(file, previewId, errorElement, onRemove) {
   remove.setAttribute("aria-label", "Remove selected image");
   remove.textContent = "×";
   remove.addEventListener("click", () => {
-    URL.revokeObjectURL(url);
-    preview.replaceChildren();
-    preview.classList.add("hidden");
-    onRemove();
+    clearSelectedImage(preview, onRemove);
   });
   preview.append(image, remove);
   preview.classList.remove("hidden");
   return { file, url };
 }
 
+function canvasBlob(canvas, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("This image could not be compressed. Try another image."));
+    }, "image/jpeg", quality);
+  });
+}
+
+async function compressChatImage(file) {
+  const bitmap = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+    let width = Math.max(1, Math.round(bitmap.width * scale));
+    let height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Image compression is unavailable in this browser.");
+    canvas.width = width;
+    canvas.height = height;
+
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, width, height);
+      context.drawImage(bitmap, 0, 0, width, height);
+      const blob = await canvasBlob(canvas, 0.72);
+      if (blob.size <= MAX_COMPRESSED_IMAGE_SIZE) {
+        return blob;
+      }
+      width = Math.max(1, Math.floor(width * 0.8));
+      height = Math.max(1, Math.floor(height * 0.8));
+      canvas.width = width;
+      canvas.height = height;
+    }
+  } finally {
+    bitmap.close();
+  }
+  throw new Error("This image is too detailed to compress for free chat storage. Try a smaller image.");
+}
+
+function blobAsDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener("load", () => resolve(reader.result));
+    reader.addEventListener("error", () => reject(new Error("Could not read the compressed image.")));
+    reader.readAsDataURL(blob);
+  });
+}
+
 async function sendChatImage(roomUid, from, text, selectedImage) {
   if (!selectedImage) return;
-  const messageRef = push(ref(db, `chats/${roomUid}/messages`));
-  const messageId = messageRef.key;
-  const objectRef = storageRef(storage, `chats/${roomUid}/${messageId}/${selectedImage.file.name}`);
-  await uploadBytes(objectRef, selectedImage.file, {
-    contentType: selectedImage.file.type,
-  });
-  const downloadUrl = await getDownloadURL(objectRef);
-  try {
-    await set(messageRef, {
-      from,
-      text,
-      sentAt: serverTimestamp(),
-      image: {
-        url: downloadUrl,
-        name: selectedImage.file.name,
-        type: selectedImage.file.type,
-        size: selectedImage.file.size,
-      },
-    });
-  } catch (error) {
-    await deleteObject(objectRef).catch(() => {});
-    throw error;
+  const compressed = await compressChatImage(selectedImage.file);
+  const data = await blobAsDataUrl(compressed);
+  if (data.length > MAX_IMAGE_DATA_LENGTH) {
+    throw new Error("This image is too large for free chat storage. Try a smaller image.");
   }
+  await set(push(ref(db, `chats/${roomUid}/messages`)), {
+    from,
+    text,
+    sentAt: serverTimestamp(),
+    image: {
+      data,
+      name: selectedImage.file.name.slice(0, 255),
+      type: compressed.type,
+      size: compressed.size,
+    },
+  });
 }
 
 function messagesForDisplay(snapshot) {
@@ -165,14 +209,15 @@ function addMessages(container, messages, reactions, currentUid) {
       text.textContent = message.text;
       bubble.append(text);
     }
-    if (message.image?.url) {
+    const imageUrl = message.image?.data || message.image?.url;
+    if (imageUrl) {
       const image = document.createElement("img");
       image.className = "message-image";
-      image.src = message.image.url;
+      image.src = imageUrl;
       image.alt = message.image.name || "Shared image";
       image.loading = "lazy";
       image.title = "Open image";
-      image.addEventListener("click", () => window.open(message.image.url, "_blank", "noopener,noreferrer"));
+      image.addEventListener("click", () => window.open(imageUrl, "_blank", "noopener,noreferrer"));
       bubble.append(image);
     }
     const messageReactions = reactions[message.id] || {};
@@ -503,7 +548,6 @@ function setupFirebase() {
     const app = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = getDatabase(app);
-    storage = getStorage(app);
     if (ownerMode) $("#google-login-button").disabled = false;
     onAuthStateChanged(auth, (user) => {
       handleAuthState(user).catch((error) =>

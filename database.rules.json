@@ -37,18 +37,18 @@
               ".validate": "newData.isNumber()"
             },
             "image": {
-              ".validate": "newData.hasChildren(['url', 'name', 'type', 'size']) && newData.child('url').isString() && newData.child('url').val().length <= 2048 && newData.child('name').isString() && newData.child('name').val().length <= 255 && newData.child('type').isString() && newData.child('size').isNumber() && newData.child('size').val() <= 5242880",
-              "url": {
-                ".validate": "newData.isString() && newData.val().length <= 2048"
+              ".validate": "newData.hasChildren(['data', 'name', 'type', 'size']) && newData.child('data').isString() && newData.child('data').val().length <= 400000 && newData.child('data').val().matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$') && newData.child('name').isString() && newData.child('name').val().length <= 255 && newData.child('type').val() == 'image/jpeg' && newData.child('size').isNumber() && newData.child('size').val() <= 256000",
+              "data": {
+                ".validate": "newData.isString() && newData.val().length <= 400000 && newData.val().matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')"
               },
               "name": {
                 ".validate": "newData.isString() && newData.val().length <= 255"
               },
               "type": {
-                ".validate": "newData.val() == 'image/jpeg' || newData.val() == 'image/png' || newData.val() == 'image/webp' || newData.val() == 'image/gif'"
+                ".validate": "newData.val() == 'image/jpeg'"
               },
               "size": {
-                ".validate": "newData.isNumber() && newData.val() <= 5242880"
+                ".validate": "newData.isNumber() && newData.val() <= 256000"
               },
               "$other": {
                 ".validate": "false"
