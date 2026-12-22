@@ -265,6 +265,23 @@ function renderOwnerMessages() {
   addMessages($("#owner-conversation"), ownerMessages, ownerReactions, auth?.currentUser?.uid);
 }
 
+function toggleChatZoom(cardSelector, buttonSelector) {
+  const card = $(cardSelector);
+  const button = $(buttonSelector);
+  const expanded = !card.classList.contains("chat-expanded");
+  document.querySelectorAll(".chat-expanded").forEach((item) => item.classList.remove("chat-expanded"));
+  document.querySelectorAll(".chat-expand-button").forEach((item) => {
+    item.setAttribute("aria-expanded", "false");
+    item.setAttribute("aria-label", "Enlarge chat");
+    item.textContent = "⤢";
+  });
+  card.classList.toggle("chat-expanded", expanded);
+  document.body.classList.toggle("chat-zoomed", expanded);
+  button.setAttribute("aria-expanded", String(expanded));
+  button.setAttribute("aria-label", expanded ? "Shrink chat" : "Enlarge chat");
+  button.textContent = expanded ? "⤡" : "⤢";
+}
+
 async function toggleHeartReaction(event, ownerView) {
   const button = event.target.closest("[data-reaction-message]");
   if (!button) return;
@@ -291,6 +308,40 @@ async function toggleHeartReaction(event, ownerView) {
     if (button.isConnected) button.disabled = false;
   }
 }
+
+$("#music-toggle").addEventListener("click", async () => {
+  const audio = $("#background-music");
+  hideError($("#music-error"));
+  if (audio.paused) {
+    try {
+      await audio.play();
+    } catch (error) {
+      showError($("#music-error"), new Error("Could not play the song. Please try again."));
+    }
+  } else {
+    audio.pause();
+  }
+});
+
+$("#background-music").addEventListener("play", () => {
+  $("#music-toggle").textContent = "Ⅱ";
+  $("#music-toggle").setAttribute("aria-label", "Pause background music");
+  $("#music-toggle").setAttribute("aria-pressed", "true");
+  $(".music-player").classList.add("is-playing");
+});
+
+$("#background-music").addEventListener("pause", () => {
+  $("#music-toggle").textContent = "▶";
+  $("#music-toggle").setAttribute("aria-label", "Play background music");
+  $("#music-toggle").setAttribute("aria-pressed", "false");
+  $(".music-player").classList.remove("is-playing");
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !document.body.classList.contains("chat-zoomed")) return;
+  const expandedButton = $(".chat-expand-button[aria-expanded='true']");
+  expandedButton?.click();
+});
 
 function showVisitorState() {
   const uid = visitorUser?.uid;
@@ -561,6 +612,9 @@ function setupFirebase() {
 if (ownerMode) {
   $("#visitor-view").classList.add("hidden");
   $("#owner-view").classList.remove("hidden");
+  $("#owner-expand-chat").addEventListener("click", () => {
+    toggleChatZoom(".active-card", "#owner-expand-chat");
+  });
 
   $("#google-login-button").addEventListener("click", async () => {
     hideError($("#login-error"));
@@ -669,6 +723,10 @@ if (ownerMode) {
     }
   });
 } else {
+  $("#visitor-expand-chat").addEventListener("click", () => {
+    toggleChatZoom("#visitor-chat-card", "#visitor-expand-chat");
+  });
+
   $("#conversation").addEventListener("click", (event) => {
     toggleHeartReaction(event, false);
   });

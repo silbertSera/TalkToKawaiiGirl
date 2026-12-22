@@ -31,7 +31,7 @@
           <div class="decoration decoration-two" aria-hidden="true">✿</div>
         </div>
 
-        <div class="card visitor-card">
+        <div id="visitor-chat-card" class="card visitor-card">
           <div class="card-top">
             <div class="avatar owner-avatar" aria-hidden="true"><img src="/owner-avatar.jpg?v=2" alt=""></div>
             <div>
@@ -53,6 +53,9 @@
 
           <div id="room-panel" class="hidden">
             <div id="room-state" class="room-state"></div>
+            <div class="conversation-tools">
+              <button id="visitor-expand-chat" class="chat-expand-button" type="button" aria-expanded="false" aria-label="Enlarge chat">⤢</button>
+            </div>
             <div id="conversation" class="conversation hidden" role="log" aria-live="polite"></div>
             <form id="message-form" class="message-form hidden">
               <label class="sr-only" for="visitor-message">Your message</label>
@@ -93,6 +96,9 @@
             <div id="room-empty" class="empty-state"><span aria-hidden="true">♡</span><p>Choose someone from the rooms list<br>to open their private chat.</p></div>
             <div id="room-content" class="hidden">
               <div class="active-person"><div class="avatar avatar-small owner-avatar" aria-hidden="true"><img src="/owner-avatar.jpg?v=2" alt=""></div><div><strong id="room-name"></strong><span id="room-status"></span></div></div>
+              <div class="conversation-tools">
+                <button id="owner-expand-chat" class="chat-expand-button" type="button" aria-expanded="false" aria-label="Enlarge chat">⤢</button>
+              </div>
               <div id="owner-conversation" class="conversation owner-conversation" role="log" aria-live="polite"></div>
               <form id="owner-message-form" class="message-form">
                 <label class="sr-only" for="owner-message">Your message</label>
@@ -120,6 +126,18 @@
 
       <footer class="footer">
         <div class="footer-love"><span>LOVE IS IN THE AIR</span><span aria-hidden="true">♡</span></div>
+        <div class="music-player">
+          <button id="music-toggle" class="music-toggle" type="button" aria-pressed="false" aria-label="Play background music">▶</button>
+          <div class="music-details">
+            <strong>It’s Not Like I Like You</strong>
+            <span>Music by Static-P · Amree</span>
+          </div>
+          <span class="music-loop" aria-label="Repeats">↻</span>
+          <audio id="background-music" loop preload="none">
+            <source src="/background-song.mp3" type="audio/mpeg">
+          </audio>
+        </div>
+        <p id="music-error" class="music-error hidden" role="alert"></p>
         <a class="discord-link" href="https://discord.gg/hBFfkFnM4Z" target="_blank" rel="noopener noreferrer">
           <span class="discord-art" aria-hidden="true"><img class="discord-blossoms" src="/discord-blossoms.png" alt=""></span>
           <span class="discord-copy"><strong>Join my Discord</strong><small>Chat, share, and say hello</small></span>
