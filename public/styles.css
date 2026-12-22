@@ -45,8 +45,9 @@ h1, h2, p { margin-top: 0; }
 h1 { margin-bottom: 19px; font-family: "Playfair Display", Georgia, serif; font-size: clamp(42px, 5vw, 65px); line-height: 1.1; font-weight: 600; letter-spacing: -.035em; }
 h1 em { color: var(--rose); font-weight: 600; }
 .intro-copy { max-width: 430px; margin-bottom: 25px; color: #766b70; font-size: 15px; line-height: 1.8; }
-.trust-note { display: inline-flex; align-items: center; gap: 9px; padding: 12px 15px; border: 1px solid rgba(231, 211, 207, .74); border-radius: 12px; background: rgba(255, 255, 255, .53); color: #766a70; font-size: 11px; }
-.trust-note span { color: var(--rose); font-size: 14px; }
+.trust-note { display: flex; width: fit-content; max-width: 100%; align-items: flex-start; gap: 9px; padding: 12px 15px; border: 1px solid rgba(231, 211, 207, .74); border-radius: 12px; background: rgba(255, 255, 255, .53); color: #766a70; font-size: 11px; line-height: 1.55; }
+.trust-note > span:first-child { flex: 0 0 auto; color: var(--rose); font-size: 14px; }
+.trust-copy { min-width: 0; }
 .decoration { position: absolute; z-index: -1; color: rgba(216, 118, 129, .18); pointer-events: none; }
 .decoration-one { top: -34px; right: 9%; font-size: 43px; transform: rotate(12deg); }
 .decoration-two { bottom: 76px; right: -15px; font-size: 33px; transform: rotate(-15deg); }
@@ -205,7 +206,8 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
   .layout { gap: 28px; padding: 40px 0 45px; }
   .intro h1 { font-size: 44px; }
   .intro-copy { font-size: 13px; }
-  .trust-note { align-items: flex-start; font-size: 10px; line-height: 1.5; }
+  .intro { min-width: 0; padding-right: 0; }
+  .trust-note { width: 100%; padding: 11px 12px; font-size: 10px; line-height: 1.55; }
   .visitor-card { padding: 21px; }
   .card::before, .card::after { width: 102px; height: 105px; }
   .card::before { opacity: .28; }
@@ -213,8 +215,8 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
   .owner-layout { padding: 38px 0; }
   .owner-heading h1 { font-size: 42px; }
   .owner-grid { grid-template-columns: 1fr; }
-  .active-card, .rooms-card { min-height: auto; padding: 19px; }
-  .empty-state { min-height: 190px; }
+  .active-card, .rooms-card { min-width: 0; min-height: auto; padding: 19px; }
+  .empty-state { min-height: 150px; }
   .status-pill { padding: 6px 8px; font-size: 9px; }
   .message-row .bubble { max-width: calc(100% - 48px); }
   .message-row.with-avatar .bubble { max-width: calc(100% - 86px); }

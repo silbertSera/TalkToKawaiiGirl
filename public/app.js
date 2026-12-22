@@ -28,6 +28,7 @@ const configured = ["apiKey", "appId", "databaseURL", "projectId"].every((key) =
 });
 let auth;
 let db;
+let songLoopEnabled = true;
 let visitorSelectedImage = null;
 let ownerSelectedImage = null;
 let visitorUnsubscribers = [];
@@ -279,6 +280,16 @@ function toggleChatZoom(cardSelector, buttonSelector) {
   button.classList.toggle("is-expanded", expanded);
 }
 
+function closeChatZoom() {
+  document.querySelectorAll(".chat-expanded").forEach((item) => item.classList.remove("chat-expanded"));
+  document.body.classList.remove("chat-zoomed");
+  document.querySelectorAll(".chat-expand-button").forEach((button) => {
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-label", "Enlarge chat");
+    button.classList.remove("is-expanded");
+  });
+}
+
 async function toggleHeartReaction(event, ownerView) {
   const button = event.target.closest("[data-reaction-message]");
   if (!button) return;
@@ -322,11 +333,22 @@ $("#music-toggle").addEventListener("click", async () => {
 
 $("#music-loop").addEventListener("click", () => {
   const audio = $("#background-music");
-  audio.loop = !audio.loop;
+  songLoopEnabled = !songLoopEnabled;
   const loopButton = $("#music-loop");
-  loopButton.setAttribute("aria-pressed", String(audio.loop));
-  loopButton.setAttribute("aria-label", audio.loop ? "Turn song looping off" : "Turn song looping on");
-  loopButton.classList.toggle("is-active", audio.loop);
+  loopButton.setAttribute("aria-pressed", String(songLoopEnabled));
+  loopButton.setAttribute("aria-label", songLoopEnabled ? "Turn song looping off" : "Turn song looping on");
+  loopButton.classList.toggle("is-active", songLoopEnabled);
+  if (songLoopEnabled && audio.ended) {
+    audio.currentTime = 0;
+    audio.play().catch(() => showError($("#music-error"), new Error("Could not replay the song. Please try again.")));
+  }
+});
+
+$("#background-music").addEventListener("ended", () => {
+  if (!songLoopEnabled) return;
+  const audio = $("#background-music");
+  audio.currentTime = 0;
+  audio.play().catch(() => showError($("#music-error"), new Error("Could not replay the song. Please try again.")));
 });
 
 $("#background-music").addEventListener("play", () => {
@@ -346,7 +368,8 @@ $("#background-music").addEventListener("pause", () => {
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape" || !document.body.classList.contains("chat-zoomed")) return;
   const expandedButton = $(".chat-expand-button[aria-expanded='true']");
-  expandedButton?.click();
+  if (expandedButton) expandedButton.click();
+  else closeChatZoom();
 });
 
 function showVisitorState() {
@@ -358,6 +381,7 @@ function showVisitorState() {
   const isEnded = status === "ended";
   const joined = isWaiting || isActive;
 
+  if (!isActive) closeChatZoom();
   $("#join-panel").classList.toggle("hidden", joined || isEnded);
   $("#room-panel").classList.toggle("hidden", !joined && !isEnded);
   $("#conversation").classList.toggle("hidden", !isActive);
@@ -478,6 +502,7 @@ function renderOwner() {
   const profile = selectedUid ? ownerProfiles[selectedUid] : null;
   const roomOpen = Boolean(profile && (profile.status === "waiting" || profile.status === "active"));
   const roomActive = roomOpen && profile.status === "active";
+  if (!roomOpen) closeChatZoom();
   $("#room-empty").classList.toggle("hidden", roomOpen);
   $("#room-content").classList.toggle("hidden", !roomOpen);
   $("#room-badge").textContent = roomActive ? "In chat" : roomOpen ? "Waiting" : "Choose a room";
@@ -714,6 +739,7 @@ if (ownerMode) {
       await update(ref(db), {
         [`profiles/${uid}/status`]: "ended",
       });
+      closeChatZoom();
       selectedUid = null;
       renderOwner();
     } catch (error) {
