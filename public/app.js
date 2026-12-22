@@ -29,6 +29,7 @@ const configured = ["apiKey", "appId", "databaseURL", "projectId"].every((key) =
 let auth;
 let db;
 let songLoopEnabled = true;
+let loopButtonResetTimer;
 let visitorSelectedImage = null;
 let ownerSelectedImage = null;
 let visitorUnsubscribers = [];
@@ -337,7 +338,9 @@ $("#music-loop").addEventListener("click", async () => {
   const loopButton = $("#music-loop");
   loopButton.setAttribute("aria-pressed", String(songLoopEnabled));
   loopButton.setAttribute("aria-label", songLoopEnabled ? "Turn song looping off" : "Turn song looping on");
-  loopButton.classList.toggle("is-active", songLoopEnabled);
+  loopButton.classList.add("is-pressed");
+  clearTimeout(loopButtonResetTimer);
+  loopButtonResetTimer = setTimeout(() => loopButton.classList.remove("is-pressed"), 1000);
   hideError($("#music-error"));
   if (songLoopEnabled) {
     audio.currentTime = 0;

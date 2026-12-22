@@ -25,6 +25,7 @@ body {
 }
 
 button, input { font: inherit; }
+button, a, label, input { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
 .hidden { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -172,8 +173,8 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
 .music-details strong { overflow: hidden; color: #634b53; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .music-details span { color: #a08c91; font-size: 10px; }
 .music-controls { display: flex; flex: 0 0 auto; align-items: center; }
-.music-control { display: grid; width: 30px; height: 30px; place-items: center; padding: 0; border: 1px solid rgba(240, 229, 226, .9); border-radius: 50%; background: #fff; color: #aa9398; font-size: 18px; line-height: 1; }
-.music-control.is-active { border-color: #e4dfe0; background: #e9e6e7; color: #806b70; }
+.music-control { display: grid; width: 30px; height: 30px; place-items: center; padding: 0; border: 1px solid rgba(240, 229, 226, .9); border-radius: 50%; background: #fff; color: #aa9398; font-size: 18px; line-height: 1; transition: background-color .15s, border-color .15s, color .15s; }
+.music-control.is-pressed { border-color: #e4dfe0; background: #e9e6e7; color: #806b70; }
 .music-control:focus-visible, .music-toggle:focus-visible { outline: 2px solid rgba(148, 122, 126, .55); outline-offset: 2px; }
 .music-error { width: min(100%, 290px); margin: -5px 0 0; color: #b64d59; font-size: 10px; text-align: center; }
 .chat-zoomed { overflow: hidden; }
