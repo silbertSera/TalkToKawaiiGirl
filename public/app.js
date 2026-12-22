@@ -331,16 +331,21 @@ $("#music-toggle").addEventListener("click", async () => {
   }
 });
 
-$("#music-loop").addEventListener("click", () => {
+$("#music-loop").addEventListener("click", async () => {
   const audio = $("#background-music");
   songLoopEnabled = !songLoopEnabled;
   const loopButton = $("#music-loop");
   loopButton.setAttribute("aria-pressed", String(songLoopEnabled));
   loopButton.setAttribute("aria-label", songLoopEnabled ? "Turn song looping off" : "Turn song looping on");
   loopButton.classList.toggle("is-active", songLoopEnabled);
-  if (songLoopEnabled && audio.ended) {
+  hideError($("#music-error"));
+  if (songLoopEnabled) {
     audio.currentTime = 0;
-    audio.play().catch(() => showError($("#music-error"), new Error("Could not replay the song. Please try again.")));
+    try {
+      await audio.play();
+    } catch (error) {
+      showError($("#music-error"), new Error("Could not play the song. Please try again."));
+    }
   }
 });
 
