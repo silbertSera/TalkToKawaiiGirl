@@ -16,6 +16,13 @@ import {
   set,
   update,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import {
+  deleteObject,
+  getDownloadURL,
+  getStorage,
+  ref as storageRef,
+  uploadBytes,
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
 import { firebaseConfig, OWNER_UID } from "/firebase-config.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -26,6 +33,9 @@ const configured = ["apiKey", "appId", "databaseURL", "projectId"].every((key) =
 });
 let auth;
 let db;
+let storage;
+let visitorSelectedImage = null;
+let ownerSelectedImage = null;
 let visitorUnsubscribers = [];
 let ownerUnsubscribers = [];
 let visitorMessageUnsubscribe;
@@ -62,6 +72,67 @@ function friendlyTime(value) {
   return new Date(value).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
+function selectChatImage(file, previewId, errorElement, onRemove) {
+  if (!file) return null;
+  if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+    showError(errorElement, new Error("Choose a JPG, PNG, WebP, or GIF image."));
+    return null;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    showError(errorElement, new Error("Images must be 5 MB or smaller."));
+    return null;
+  }
+
+  hideError(errorElement);
+  const preview = document.querySelector(previewId);
+  preview.replaceChildren();
+  const image = document.createElement("img");
+  const url = URL.createObjectURL(file);
+  image.src = url;
+  image.alt = "Selected image preview";
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "remove-image";
+  remove.setAttribute("aria-label", "Remove selected image");
+  remove.textContent = "×";
+  remove.addEventListener("click", () => {
+    URL.revokeObjectURL(url);
+    preview.replaceChildren();
+    preview.classList.add("hidden");
+    onRemove();
+  });
+  preview.append(image, remove);
+  preview.classList.remove("hidden");
+  return { file, url };
+}
+
+async function sendChatImage(roomUid, from, text, selectedImage) {
+  if (!selectedImage) return;
+  const messageRef = push(ref(db, `chats/${roomUid}/messages`));
+  const messageId = messageRef.key;
+  const objectRef = storageRef(storage, `chats/${roomUid}/${messageId}/${selectedImage.file.name}`);
+  await uploadBytes(objectRef, selectedImage.file, {
+    contentType: selectedImage.file.type,
+  });
+  const downloadUrl = await getDownloadURL(objectRef);
+  try {
+    await set(messageRef, {
+      from,
+      text,
+      sentAt: serverTimestamp(),
+      image: {
+        url: downloadUrl,
+        name: selectedImage.file.name,
+        type: selectedImage.file.type,
+        size: selectedImage.file.size,
+      },
+    });
+  } catch (error) {
+    await deleteObject(objectRef).catch(() => {});
+    throw error;
+  }
+}
+
 function messagesForDisplay(snapshot) {
   const values = snapshot.val() || {};
   return Object.entries(values)
@@ -87,9 +158,23 @@ function addMessages(container, messages, reactions, currentUid) {
       : message.from === "owner"
         ? "Kawaii Girl"
         : ownerProfiles[ownerMessageUid]?.name || visitorProfile?.name || "Visitor";
-    const text = document.createElement("span");
-    text.textContent = message.text;
-    bubble.append(meta, text);
+    bubble.append(meta);
+    if (message.text) {
+      const text = document.createElement("span");
+      text.className = "bubble-text";
+      text.textContent = message.text;
+      bubble.append(text);
+    }
+    if (message.image?.url) {
+      const image = document.createElement("img");
+      image.className = "message-image";
+      image.src = message.image.url;
+      image.alt = message.image.name || "Shared image";
+      image.loading = "lazy";
+      image.title = "Open image";
+      image.addEventListener("click", () => window.open(message.image.url, "_blank", "noopener,noreferrer"));
+      bubble.append(image);
+    }
     const messageReactions = reactions[message.id] || {};
     const heartCount = Object.values(messageReactions).filter((value) => value === true).length;
     const hasHeart = messageReactions[currentUid] === true;
@@ -418,6 +503,7 @@ function setupFirebase() {
     const app = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = getDatabase(app);
+    storage = getStorage(app);
     if (ownerMode) $("#google-login-button").disabled = false;
     onAuthStateChanged(auth, (user) => {
       handleAuthState(user).catch((error) =>
@@ -467,13 +553,26 @@ if (ownerMode) {
     toggleHeartReaction(event, true);
   });
 
+  $("#owner-image").addEventListener("change", (event) => {
+    const selected = selectChatImage(
+      event.target.files[0],
+      "#owner-image-preview",
+      $("#owner-error"),
+      () => {
+        ownerSelectedImage = null;
+        $("#owner-image").value = "";
+      },
+    );
+    if (selected) ownerSelectedImage = selected;
+  });
+
   $("#owner-message-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!selectedUid || ownerProfiles[selectedUid]?.status !== "active") return;
     const input = $("#owner-message");
     const text = input.value.trim().slice(0, 1000);
-    if (!text) {
-      showError($("#owner-error"), new Error("Write a message before sending."));
+    if (!text && !ownerSelectedImage) {
+      showError($("#owner-error"), new Error("Write a message or add an image before sending."));
       input.focus();
       return;
     }
@@ -481,11 +580,20 @@ if (ownerMode) {
     button.disabled = true;
     hideError($("#owner-error"));
     try {
-      await set(push(ref(db, `chats/${selectedUid}/messages`)), {
-        from: "owner",
-        text,
-        sentAt: serverTimestamp(),
-      });
+      if (ownerSelectedImage) {
+        await sendChatImage(selectedUid, "owner", text, ownerSelectedImage);
+        URL.revokeObjectURL(ownerSelectedImage.url);
+        ownerSelectedImage = null;
+        $("#owner-image").value = "";
+        $("#owner-image-preview").replaceChildren();
+        $("#owner-image-preview").classList.add("hidden");
+      } else {
+        await set(push(ref(db, `chats/${selectedUid}/messages`)), {
+          from: "owner",
+          text,
+          sentAt: serverTimestamp(),
+        });
+      }
       input.value = "";
     } catch (error) {
       showError($("#owner-error"), error);
@@ -548,13 +656,26 @@ if (ownerMode) {
     $("#visitor-name").focus();
   });
 
+  $("#visitor-image").addEventListener("change", (event) => {
+    const selected = selectChatImage(
+      event.target.files[0],
+      "#visitor-image-preview",
+      $("#visitor-error"),
+      () => {
+        visitorSelectedImage = null;
+        $("#visitor-image").value = "";
+      },
+    );
+    if (selected) visitorSelectedImage = selected;
+  });
+
   $("#message-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!visitorUser || visitorProfile?.status !== "active") return;
     const input = $("#visitor-message");
     const text = input.value.trim().slice(0, 1000);
-    if (!text) {
-      showError($("#visitor-error"), new Error("Write a message before sending."));
+    if (!text && !visitorSelectedImage) {
+      showError($("#visitor-error"), new Error("Write a message or add an image before sending."));
       input.focus();
       return;
     }
@@ -562,11 +683,20 @@ if (ownerMode) {
     button.disabled = true;
     hideError($("#visitor-error"));
     try {
-      await set(push(ref(db, `chats/${visitorUser.uid}/messages`)), {
-        from: "visitor",
-        text,
-        sentAt: serverTimestamp(),
-      });
+      if (visitorSelectedImage) {
+        await sendChatImage(visitorUser.uid, "visitor", text, visitorSelectedImage);
+        URL.revokeObjectURL(visitorSelectedImage.url);
+        visitorSelectedImage = null;
+        $("#visitor-image").value = "";
+        $("#visitor-image-preview").replaceChildren();
+        $("#visitor-image-preview").classList.add("hidden");
+      } else {
+        await set(push(ref(db, `chats/${visitorUser.uid}/messages`)), {
+          from: "visitor",
+          text,
+          sentAt: serverTimestamp(),
+        });
+      }
       input.value = "";
     } catch (error) {
       showError($("#visitor-error"), error);

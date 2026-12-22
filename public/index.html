@@ -54,9 +54,12 @@
             <div id="conversation" class="conversation hidden" role="log" aria-live="polite"></div>
             <form id="message-form" class="message-form hidden">
               <label class="sr-only" for="visitor-message">Your message</label>
-              <input id="visitor-message" name="text" maxlength="1000" placeholder="Write a message…" autocomplete="off" required>
+              <input id="visitor-message" name="text" maxlength="1000" placeholder="Write a message…" autocomplete="off">
+              <input id="visitor-image" class="image-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+              <label class="button image-button" for="visitor-image" aria-label="Add an image">＋</label>
               <button class="button button-send" aria-label="Send message" type="submit">↑</button>
             </form>
+            <div id="visitor-image-preview" class="image-preview hidden"></div>
           </div>
           <p id="visitor-error" class="error-message hidden" role="alert"></p>
         </div>
@@ -91,9 +94,12 @@
               <div id="owner-conversation" class="conversation owner-conversation" role="log" aria-live="polite"></div>
               <form id="owner-message-form" class="message-form">
                 <label class="sr-only" for="owner-message">Your message</label>
-                <input id="owner-message" name="text" maxlength="1000" placeholder="Write a reply…" autocomplete="off" required>
+                <input id="owner-message" name="text" maxlength="1000" placeholder="Write a reply…" autocomplete="off">
+                <input id="owner-image" class="image-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+                <label class="button image-button" for="owner-image" aria-label="Add an image">＋</label>
                 <button class="button button-send" aria-label="Send reply" type="submit">↑</button>
               </form>
+              <div id="owner-image-preview" class="image-preview hidden"></div>
               <button id="end-room-button" class="button button-quiet end-button hidden" type="button">End this conversation</button>
             </div>
           </section>

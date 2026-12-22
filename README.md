@@ -9,7 +9,8 @@ The project ID is `kawaiigirl-f31ec`. In the Firebase Console:
 1. Add a Web app to the project. Copy its Firebase config into `public/firebase-config.js` (`apiKey`, `authDomain`, `databaseURL`, `projectId`, and `appId`).
 2. Create a Realtime Database.
 3. In Authentication, enable **Anonymous** and **Google** sign-in.
-4. Configure the site owner's Firebase UID in `public/firebase-config.js` and `database.rules.json`.
+4. Create a Cloud Storage bucket and set `storageBucket` in `public/firebase-config.js`.
+5. Configure the site owner's Firebase UID in `public/firebase-config.js` and both rules files.
 
 Firebase Web app config is intended for browser use; the Realtime Database rules protect the data. Never make the database publicly readable or writable.
 
@@ -20,7 +21,7 @@ Install the Firebase CLI, sign in, then run these commands from the repository r
 ```sh
 npm install -g firebase-tools
 firebase login
-firebase deploy --only hosting,database
+firebase deploy --only hosting,database,storage
 ```
 
 Firebase Hosting will print the site URL. Add a custom domain later in **Hosting → Add custom domain**.

@@ -99,6 +99,19 @@ input:focus { border-color: #dc9299; box-shadow: 0 0 0 3px rgba(216, 118, 129, .
 .heart-count { font-size: 10px; }
 .message-form { display: flex; gap: 8px; align-items: center; }
 .message-form input { flex: 1; min-width: 0; }
+.message-form input[name="text"] { flex: 1; }
+.image-input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.image-button { flex: 0 0 44px; width: 44px; min-height: 44px; padding: 0; border: 1px solid #ebdfdc; background: #fffdfc; color: var(--rose-dark); font-size: 20px; cursor: pointer; }
+.image-button:hover { border-color: #dc9299; background: #fff5f3; }
+.image-preview { position: relative; width: 92px; margin-top: 8px; }
+.image-preview img { display: block; width: 92px; height: 92px; border: 2px solid white; border-radius: 10px; object-fit: cover; box-shadow: 0 3px 10px rgba(117, 83, 87, .12); }
+.remove-image { position: absolute; top: -7px; right: -7px; display: grid; width: 24px; height: 24px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #9a7077; box-shadow: 0 2px 7px rgba(117, 83, 87, .18); font-size: 13px; }
+.message-image { display: block; max-width: 220px; max-height: 220px; border-radius: 9px; object-fit: cover; cursor: zoom-in; }
+.bubble-text { display: block; }
+.bubble-text:not(:empty) + .message-image { margin-top: 7px; }
+.bubble .message-image { margin-top: 0; }
+.bubble:has(.bubble-text:not(:empty)) .message-image { margin-top: 7px; }
+.uploading { opacity: .6; cursor: wait; }
 .button-send { flex: 0 0 44px; width: 44px; min-height: 44px; padding: 0; color: white; background: var(--rose); font-size: 18px; }
 .button-send:hover:not(:disabled) { background: var(--rose-dark); }
 .error-message { margin: 12px 0 0; color: #b64d59; font-size: 11px; line-height: 1.5; }
