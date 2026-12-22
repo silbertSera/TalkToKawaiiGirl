@@ -132,7 +132,10 @@
             <strong>It’s Not Like I Like You</strong>
             <span>Music by Static-P · Amree</span>
           </div>
-          <span class="music-loop" aria-label="Repeats">↻</span>
+          <div class="music-controls">
+            <button id="music-replay" class="music-control" type="button" aria-label="Replay song">↺</button>
+            <button id="music-loop" class="music-control is-active" type="button" aria-label="Turn song looping off" aria-pressed="true">↻</button>
+          </div>
           <audio id="background-music" loop preload="none">
             <source src="/background-song.mp3" type="audio/mpeg">
           </audio>

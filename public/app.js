@@ -246,11 +246,8 @@ function addMessages(container, messages, reactions, currentUid) {
       avatar.append(image);
       row.append(avatar);
     }
-    if (message.from === "visitor") {
-      row.append(reaction, bubble);
-    } else {
-      row.append(bubble, reaction);
-    }
+    bubble.append(reaction);
+    row.append(bubble);
     container.append(row);
   }
   container.dataset.signature = signature;
@@ -321,6 +318,26 @@ $("#music-toggle").addEventListener("click", async () => {
   } else {
     audio.pause();
   }
+});
+
+$("#music-replay").addEventListener("click", async () => {
+  const audio = $("#background-music");
+  hideError($("#music-error"));
+  try {
+    audio.currentTime = 0;
+    await audio.play();
+  } catch (error) {
+    showError($("#music-error"), new Error("Could not replay the song. Please try again."));
+  }
+});
+
+$("#music-loop").addEventListener("click", () => {
+  const audio = $("#background-music");
+  audio.loop = !audio.loop;
+  const loopButton = $("#music-loop");
+  loopButton.setAttribute("aria-pressed", String(audio.loop));
+  loopButton.setAttribute("aria-label", audio.loop ? "Turn song looping off" : "Turn song looping on");
+  loopButton.classList.toggle("is-active", audio.loop);
 });
 
 $("#background-music").addEventListener("play", () => {
